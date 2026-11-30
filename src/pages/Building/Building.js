@@ -165,6 +165,13 @@ const Building = () => {
         color: "#d0d2d6",
       },
     },
+    noData: {
+  style: {
+    backgroundColor: "transparent",
+    color: "#b4b7bd", 
+  },
+},
+
   };
   const filteredBuildings = Building.filter((item) =>
     item?.buildingName?.toLowerCase().includes(searchTerm.toLowerCase().trim()),

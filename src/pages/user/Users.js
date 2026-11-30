@@ -206,6 +206,13 @@ const Users = () => {
         color: "#d0d2d6",
       },
     },
+    noData: {
+  style: {
+    backgroundColor: "transparent",
+    color: "#b4b7bd",
+  },
+},
+
   };
 
   return (
