@@ -60,23 +60,21 @@ const AddUsers = () => {
         const response = await getUserListApi();
         const userList = response?.users || response;
 
-          const usersArray = response?.listUser;
-          const foundUser = usersArray?.find((item) => item.id == id);
+        const usersArray = response?.listUser;
+        const foundUser = usersArray?.find((item) => item.id == id);
 
-          if (foundUser) {
-            setCurrentUser(foundUser);
-            reset({
-              firstName: foundUser.fName || "",
-              lastName: foundUser.lName || "",
-              gmail: foundUser.gmail || "",
-              phoneNumber: foundUser.phoneNumber || "",
-              role: foundUser.isTeacher ? "teacher" : "student",
-              nationalCode: foundUser.nationalCode || "",
-            });
-          }
-        
-      } catch (error) {
-      }
+        if (foundUser) {
+          setCurrentUser(foundUser);
+          reset({
+            firstName: foundUser.fName || "",
+            lastName: foundUser.lName || "",
+            gmail: foundUser.gmail || "",
+            phoneNumber: foundUser.phoneNumber || "",
+            role: foundUser.isTeacher ? "teacher" : "student",
+            nationalCode: foundUser.nationalCode || "",
+          });
+        }
+      } catch (error) {}
     };
 
     if (id) {
@@ -90,8 +88,8 @@ const AddUsers = () => {
       fName: data.firstName,
       lName: data.lastName,
       userName: data.gmail,
-         gmail: data.gmail,
-        phoneNumber: data.phoneNumber,
+      gmail: data.gmail,
+      phoneNumber: data.phoneNumber,
       active: currentUser?.active ?? true,
       isDelete: currentUser?.isDelete ?? false,
       isStudent: data.role === "student",

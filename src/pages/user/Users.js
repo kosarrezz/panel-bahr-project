@@ -6,7 +6,8 @@ import toast from "react-hot-toast";
 import { getUserListApi } from "../../services/user/user-services";
 import { useNavigate } from "react-router-dom";
 import { Modal, ModalHeader, ModalBody } from "reactstrap";
-import UsersStats from "./UsersStats";
+import UserStats from "./UsersStats";
+import { getDashboardReportApi } from "../../services/report.service/reportservice";
 
 const Users = () => {
   const navigate = useNavigate();
@@ -19,6 +20,7 @@ const Users = () => {
   const [users, setUsers] = useState([]);
   const [isOpenDetail, setIsOpenDetail] = useState(false);
 
+  const [dashboardReport, setDashboardReport] = useState(null);
   const fetchUsers = async () => {
     setIsLoading(true);
     setHasError(false);
@@ -56,7 +58,17 @@ const Users = () => {
 
     return () => clearTimeout(timer);
   }, [searchTerm]);
-
+  //کارت های بالا
+  useEffect(() => {
+    const fetchReport = async () => {
+      try {
+        const res = await getDashboardReportApi();
+        setDashboardReport(res);
+      } catch (err) {
+      }
+    };
+    fetchReport();
+  }, []);
   //جزییات کاربر
   const handleOpenDetail = (user) => {
     setUsersDetail(user);
@@ -198,7 +210,7 @@ const Users = () => {
 
   return (
     <>
-      <UsersStats />
+      <UserStats reportData={dashboardReport} />
 
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>

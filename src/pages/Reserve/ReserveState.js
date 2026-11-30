@@ -1,39 +1,39 @@
-import { Cpu, CheckCircle, FileText, Users } from 'react-feather'
+import { Cpu, CheckCircle, FileText } from 'react-feather' 
 import { Row, Col } from 'reactstrap'
 import StatsHorizontal from '@components/widgets/stats/StatsHorizontal'
-{/*کارت های بالا توی داشبورد */}
-const CourseStats = ({ data }) => {
+
+const ReserveState = ({ reserves = [] }) => {
+  const totalReserves = reserves.length
+
+  const acceptedReserves = reserves.filter(item => item.accept).length
+
+  const pendingReserves = reserves.filter(item => !item.accept).length
+
   const statsData = [
     {
-      title: 'کل رزرو ها',
-      count: '2,و821', 
+      title: 'کل رزروها',
+      count: totalReserves.toLocaleString('fa-IR'),
       icon: <Cpu size={21} />,
       color: 'primary'
     },
     {
-      title: 'رزروهای فعال',
-      count: '990', 
+      title: 'رزروهای تایید شده',
+      count: acceptedReserves.toLocaleString('fa-IR'),
       icon: <CheckCircle size={21} />,
       color: 'success'
     },
     {
       title: 'در انتظار تایید',
-      count: '1,831', 
+      count: pendingReserves.toLocaleString('fa-IR'),
       icon: <FileText size={21} />,
       color: 'warning'
-    },
-    {
-      title: 'غیرفعال',
-      count: '693', 
-      icon: <Users size={21} />,
-      color: 'info'
     }
   ]
 
   return (
-    <Row>
+    <Row className="mb-2">
       {statsData.map((item, index) => (
-        <Col key={index} lg='3' sm='6'>
+        <Col key={index} lg='4' sm='6'>
           <StatsHorizontal
             icon={item.icon}
             color={item.color}
@@ -46,4 +46,4 @@ const CourseStats = ({ data }) => {
   )
 }
 
-export default CourseStats
+export default ReserveState

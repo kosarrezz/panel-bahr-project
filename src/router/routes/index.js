@@ -42,6 +42,9 @@ const News = lazy (() => import("../../pages/news/News"));
 const AddNews = lazy (() => import("../../pages/news/AddNews"));
 const EditNews = lazy (() => import("../../pages/news/EditNews"));
 const CourseReserve = lazy (() => import("../../pages/reserve/CourseReserve"))
+const Building = lazy (() => import ("../../pages/Building/Building"))
+const AddBuilding = lazy (() => import ("../../pages/Building/AddBuilding"))
+const EditBuilding = lazy (() => import ("../../pages/Building/EditBuilding"))
 
 // ** Merge Routes   const AddCourse = lazy(() => import("../../pages/AddCourse"));
 
@@ -99,6 +102,18 @@ const Routes = [
      {
      path: "/Reserve",
      element: <CourseReserve />,
+   },
+           {
+     path: "/building",
+     element: <Building />,
+   },
+     {
+     path: "/building/add",
+     element: <AddBuilding />,
+   },
+     {
+     path: "/building/edit/:id",
+     element: <EditBuilding />,
    },
   {
     path: "/login",

@@ -75,8 +75,7 @@ const AddCourse = () => {
             label: teacher.fullName || teacher.name,
           })) || [];
         setTeachers(formattedTeachers);
-      } catch (error) {
-      }
+      } catch (error) {}
     };
 
     const fetchOptions = async () => {
@@ -84,8 +83,7 @@ const AddCourse = () => {
         const response = await http.get("/Course/GetCreate");
         setCourseStatuses(response.data?.statusDtos || []);
         setCourseLevels(response.data?.courseLevelDtos || []);
-      } catch (error) {
-      }
+      } catch (error) {}
     };
 
     fetchTeachers();
@@ -93,7 +91,6 @@ const AddCourse = () => {
   }, []);
 
   const onSubmit = async (data) => {
-
     const startDate = data.StartTime
       ? new Date(data.StartTime).toISOString()
       : "";
@@ -324,7 +321,6 @@ const AddCourse = () => {
                 <FormFeedback>{errors.EndTime.message}</FormFeedback>
               )}
             </Col>
-
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="CourseLvlId">

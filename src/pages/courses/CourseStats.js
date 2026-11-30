@@ -1,39 +1,38 @@
-import { Cpu, CheckCircle, FileText, Users } from 'react-feather'
-import { Row, Col } from 'reactstrap'
-import StatsHorizontal from '@components/widgets/stats/StatsHorizontal'
-{/*کارت های بالا توی داشبورد */}
-const CourseStats = ({ data }) => {
+import { Cpu, CheckCircle, FileText, Users } from "react-feather";
+import { Row, Col } from "reactstrap";
+import StatsHorizontal from "@components/widgets/stats/StatsHorizontal";
+const CourseStats = ({ reportData, totalCourses }) => {
   const statsData = [
     {
-      title: 'کل دوره‌ها',
-      count: data?.totalCount || '0',
+      title: "کل دوره‌ها",
+      count: totalCourses?.toLocaleString("fa-IR") || "۰",
       icon: <Cpu size={21} />,
-      color: 'primary'
+      color: "primary",
     },
     {
-      title: 'دوره‌های فعال',
-      count: data?.activeCount || '0',
+      title: "کل ثبت نام ها",
+      count: reportData?.allReserve?.toLocaleString("fa-IR") || "۰",
       icon: <CheckCircle size={21} />,
-      color: 'success'
+      color: "success",
     },
     {
-      title: 'در انتظار تایید',
-      count: data?.pendingCount || '0',
+      title: "رزرو های تایید شده",
+      count: reportData?.allReserveAccept?.toLocaleString("fa-IR") || "۰",
       icon: <FileText size={21} />,
-      color: 'warning'
+      color: "warning",
     },
     {
-      title: 'کل ثبت‌نام‌ها',
-      count: '1,420', 
+      title: "کل کاربران",
+      count: reportData?.allUser?.toLocaleString("fa-IR") || "۰",
       icon: <Users size={21} />,
-      color: 'info'
-    }
-  ]
+      color: "info",
+    },
+  ];
 
   return (
     <Row>
       {statsData.map((item, index) => (
-        <Col key={index} lg='3' sm='6'>
+        <Col key={index} lg="3" sm="6">
           <StatsHorizontal
             icon={item.icon}
             color={item.color}
@@ -43,7 +42,6 @@ const CourseStats = ({ data }) => {
         </Col>
       ))}
     </Row>
-  )
-}
-
-export default CourseStats
+  );
+};
+export default CourseStats;

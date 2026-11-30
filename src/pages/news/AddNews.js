@@ -18,9 +18,12 @@ import {
 // ** Third Party Components
 import { useForm, Controller } from "react-hook-form";
 import toast from "react-hot-toast";
-import {createNewsApi,getNewsCategoryListApi} from "../../services/news-services/news-services"
+import {
+  createNewsApi,
+  getNewsCategoryListApi,
+} from "../../services/news-services/news-services";
 import { useNavigate } from "react-router-dom";
-import { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 // ** Styles
 import "@styles/react/libs/react-select/_react-select.scss";
 
@@ -32,29 +35,27 @@ const defaultValues = {
   describe: "",
   keyword: "",
   imageFile: null,
-  newsCategoryId:""
+  newsCategoryId: "",
 };
 
 const AddNews = () => {
   // ** States
-  
-   const navigate = useNavigate();
-const [categories , setCategories] = useState([])
+
+  const navigate = useNavigate();
+  const [categories, setCategories] = useState([]);
 
   // ** Hooks
 
- useEffect(() => {
-  const getCategories = async () => {
-    try {
-      const result = await getNewsCategoryListApi();
-      setCategories(result); 
-    } catch (error) {
-    }
-  };
+  useEffect(() => {
+    const getCategories = async () => {
+      try {
+        const result = await getNewsCategoryListApi();
+        setCategories(result);
+      } catch (error) {}
+    };
 
-  getCategories();
-}, []);
-
+    getCategories();
+  }, []);
 
   const {
     handleSubmit,
@@ -66,39 +67,34 @@ const [categories , setCategories] = useState([])
     mode: "onChange",
   });
 
+  const onSubmit = async (data) => {
+    const newsData = {
+      title: data.title,
+      googleTitle: data.googleTitle,
+      googleDescribe: data.googleDescribe,
+      miniDescribe: data.miniDescribe,
+      describe: data.describe,
+      keyword: data.keyword,
+      imageFile: data.imageFile,
+      newsCategoryId: data.newsCategoryId,
+    };
 
-const onSubmit = async (data) => {
-    
-const newsData = {
-  title: data.title,
-  googleTitle: data.googleTitle,
-  googleDescribe: data.googleDescribe,
-  miniDescribe: data.miniDescribe,
-  describe: data.describe,
-  keyword: data.keyword,
-  imageFile: data.imageFile,
-  newsCategoryId: data.newsCategoryId,
-};
+    try {
+      const result = await createNewsApi(newsData);
 
-  try {
-    const result = await createNewsApi(newsData);
-
-    if (result?.success) {
-      toast.success(result?.message || "اخبار با موفقیت ایجاد شد");
-      reset(defaultValues);
-      navigate("/news");
-
-    } else {
-      toast.error(result?.message || "خطا در ثبت اخبار");
+      if (result?.success) {
+        toast.success(result?.message || "اخبار با موفقیت ایجاد شد");
+        reset(defaultValues);
+        navigate("/news");
+      } else {
+        toast.error(result?.message || "خطا در ثبت اخبار");
+      }
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || "خطا در برقراری ارتباط با سرور",
+      );
     }
-  } catch (error) {
-    toast.error(
-      error?.response?.data?.message || "خطا در برقراری ارتباط با سرور"
-    );
-  }
-
-};
-
+  };
 
   const onError = () => {
     toast.error("لطفاً تمام فیلدهای الزامی را به درستی تکمیل کنید");
@@ -115,7 +111,7 @@ const newsData = {
             <Col md="6" className="mb-1">
               <Label className="form-label" for="title">
                 نام خبر
-                 <span className="text-danger">*</span>
+                <span className="text-danger">*</span>
               </Label>
               <Controller
                 id="title"
@@ -130,13 +126,13 @@ const newsData = {
                   />
                 )}
               />
-              {errors.title  && (
+              {errors.title && (
                 <FormFeedback>{errors.title.message}</FormFeedback>
               )}
             </Col>
-                        <Col md="6" className="mb-1">
+            <Col md="6" className="mb-1">
               <Label className="form-label" for="googleTitle">
-                عنوان اول  
+                عنوان اول
                 <span className="text-danger">*</span>
               </Label>
               <Controller
@@ -152,23 +148,22 @@ const newsData = {
                   />
                 )}
               />
-              {errors.googleTitle   && (
+              {errors.googleTitle && (
                 <FormFeedback>{errors.googleTitle.message}</FormFeedback>
               )}
             </Col>
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="googleDescribe">
-                عنوان دوم  
+                عنوان دوم
                 <span className="text-danger">* </span>
               </Label>
               <Controller
                 id="googleDescribe"
                 control={control}
                 name="googleDescribe"
-                rules={{ 
-                required: "لطفاً عنوان دوم  را وارد کنید",
-               
+                rules={{
+                  required: "لطفاً عنوان دوم  را وارد کنید",
                 }}
                 render={({ field }) => (
                   <Input
@@ -179,16 +174,15 @@ const newsData = {
                   />
                 )}
               />
-              {errors.googleDescribe  && (
+              {errors.googleDescribe && (
                 <FormFeedback>{errors.googleDescribe.message}</FormFeedback>
               )}
             </Col>
 
-
             <Col md="6" className="mb-1">
               <Label className="form-label" for="keyword">
-کلمات کلیدی             
-              <span className="text-danger">* </span>
+                کلمات کلیدی
+                <span className="text-danger">* </span>
               </Label>
               <Controller
                 id="keyword"
@@ -196,64 +190,62 @@ const newsData = {
                 name="keyword"
                 rules={{ required: "لطفاً  کلمات کلیدی  را وارد کنید" }}
                 render={({ field }) => (
-                <Input
-                type="text"
-                placeholder="keyword " 
-                invalid={errors.keyword && true}
-                {...field}
-                />
-
+                  <Input
+                    type="text"
+                    placeholder="keyword "
+                    invalid={errors.keyword && true}
+                    {...field}
+                  />
                 )}
               />
               {errors.keyword && (
-            <FormFeedback>{errors.keyword.message}</FormFeedback>
-            )}
-
+                <FormFeedback>{errors.keyword.message}</FormFeedback>
+              )}
             </Col>
 
-            
             <Col md="6" className="mb-1">
               <Label className="form-label" for="newsCategoryId">
-                دسته بندی خبر   
-               <span className="text-danger">* </span>
+                دسته بندی خبر
+                <span className="text-danger">* </span>
               </Label>
               <Controller
                 id="newsCategoryId"
                 control={control}
-                 name="newsCategoryId"
-                    rules={{ required: "لطفاً دسته‌بندی خبر را انتخاب کنید" }}
-
-                   render={({ field }) => (
-                        <Input type="select" {...field} invalid={Boolean(errors.newsCategoryId)}>
-                        <option value="">انتخاب دسته‌بندی</option>
-                        {categories.map((category) => (
-                            <option key={category.id} value={category.id}>
-                            {category.categoryName}
-                            </option>
-                        ))}
-                        </Input>
+                name="newsCategoryId"
+                rules={{ required: "لطفاً دسته‌بندی خبر را انتخاب کنید" }}
+                render={({ field }) => (
+                  <Input
+                    type="select"
+                    {...field}
+                    invalid={Boolean(errors.newsCategoryId)}
+                  >
+                    <option value="">انتخاب دسته‌بندی</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.categoryName}
+                      </option>
+                    ))}
+                  </Input>
                 )}
               />
-              {errors.newsCategoryId  && (
+              {errors.newsCategoryId && (
                 <FormFeedback>{errors.newsCategoryId.message}</FormFeedback>
               )}
             </Col>
 
-
             <Col md="6" className="mb-1">
               <Label className="form-label" for="miniDescribe">
-               توضیحات کوتاه   
-               <span className="text-danger">* </span>
+                توضیحات کوتاه
+                <span className="text-danger">* </span>
               </Label>
               <Controller
                 id="miniDescribe"
                 control={control}
-                 name="miniDescribe"
-                        rules={{ 
-                        required: "لطفاً توضیحات کوتاه را وارد کنید",
-                        
-                        }}     
-                   render={({ field }) => (
+                name="miniDescribe"
+                rules={{
+                  required: "لطفاً توضیحات کوتاه را وارد کنید",
+                }}
+                render={({ field }) => (
                   <Input
                     type="text"
                     placeholder="توضیحات کوتاه"
@@ -262,17 +254,15 @@ const newsData = {
                   />
                 )}
               />
-              {errors.miniDescribe  && (
+              {errors.miniDescribe && (
                 <FormFeedback>{errors.miniDescribe.message}</FormFeedback>
               )}
             </Col>
 
-
-
             <Col md="6" className="mb-1">
               <Label className="form-label" for="describe">
-                  توضیحات کامل   
-              <span className="text-danger">* </span>
+                توضیحات کامل
+                <span className="text-danger">* </span>
               </Label>
               <Controller
                 id="describe"
@@ -280,58 +270,52 @@ const newsData = {
                 name="describe"
                 rules={{ required: "لطفاً توضیحات کامل  را وارد کنید" }}
                 render={({ field }) => (
-                <Input
-                type="text"
-                placeholder="توضیحاات کامل" 
-                invalid={errors.describe && true}
-                {...field}
-                />
-
+                  <Input
+                    type="text"
+                    placeholder="توضیحاات کامل"
+                    invalid={errors.describe && true}
+                    {...field}
+                  />
                 )}
               />
               {errors.describe && (
-            <FormFeedback>{errors.describe.message}</FormFeedback>
-            )}
-
+                <FormFeedback>{errors.describe.message}</FormFeedback>
+              )}
             </Col>
 
-
-                        <Col md="6" className="mb-1">
-            <Label className="form-label" for="imageFile">
+            <Col md="6" className="mb-1">
+              <Label className="form-label" for="imageFile">
                 تصویر خبر <span className="text-danger"></span>
-            </Label>
+              </Label>
 
-                <Controller
+              <Controller
                 id="imageFile"
                 name="imageFile"
                 control={control}
                 render={({ field: { onChange, value, ...field } }) => (
-                    <Input
+                  <Input
                     {...field}
                     type="file"
                     accept="image/*"
                     invalid={Boolean(errors.imageFile)}
                     onChange={(event) => {
-                        const file = event.target.files?.[0] || null;
-                        onChange(file);
+                      const file = event.target.files?.[0] || null;
+                      onChange(file);
                     }}
-                    />
+                  />
                 )}
-                />
+              />
 
-            {errors.imageFile && (
+              {errors.imageFile && (
                 <FormFeedback>{errors.imageFile.message}</FormFeedback>
-            )}
+              )}
             </Col>
 
-
             <Col xs="12" className="mt-2">
-
-
               <Button type="submit" className="me-1" color="primary">
                 ثبت اخبار
               </Button>
-                            <Button
+              <Button
                 type="button"
                 color="secondary"
                 outline
@@ -345,6 +329,6 @@ const newsData = {
       </CardBody>
     </Card>
   );
-} ;
+};
 
 export default AddNews;

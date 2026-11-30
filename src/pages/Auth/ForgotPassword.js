@@ -1,14 +1,11 @@
 // ** React Imports
-import { Link,useNavigate } from "react-router-dom";
-import { useForm, Controller } from 'react-hook-form'
-import { useState } from "react";
+import { Link } from "react-router-dom";
+
 // ** Custom Hooks
 import { useSkin } from "@hooks/useSkin";
 
 // ** Icons Imports
-import { Facebook, Twitter, Mail, GitHub, Phone } from "react-feather";
-
-
+import { ChevronLeft } from "react-feather";
 
 // ** Reactstrap Imports
 import {
@@ -20,72 +17,54 @@ import {
   Label,
   Input,
   Button,
-  FormFeedback
 } from "reactstrap";
 
 // ** Illustrations Imports
-import illustrationsLight from "@src/assets/images/pages/register-v2.svg";
-import illustrationsDark from "@src/assets/images/pages/register-v2-dark.svg";
+import illustrationsLight from "@src/assets/images/pages/forgot-password-v2.svg";
+import illustrationsDark from "@src/assets/images/pages/forgot-password-v2-dark.svg";
 
 // ** Styles
 import "@styles/react/pages/page-authentication.scss";
-import { registerAPI,verifyMessageAPI,sendVerifyMessageAPI } from "../../services/authService/authService";
+
+import { forgetPasswordAPI } from "../../services/authService/authService";
 import toast from "react-hot-toast";
-
-
-
-const Register = () => {
+ import { useState } from "react";
+ 
+const ForgotPassword = () => {
   // ** Hooks
   const { skin } = useSkin();
-
-  const navigate = useNavigate();
-  const [serverError , setServerError] = useState('')
-const [step,setStep] = useState(1);
-const [userEmail, setUserEmail] = useState('');
-
-  const{
-    control,
-    handleSubmit,
-    formState:{errors},
-  }=useForm({
-     defaultValues: {
-      phoneNumber: "",
-      email: "",
-      password: "",
-       verifyCode: "",
-    },
-  })
-const onSubmit = async (data) => {
-  setServerError('');
-
-  try{
-    if(step === 1){
-      const res = await sendVerifyMessageAPI(data.email);
-      toast.success(res?.message || 'کد تایید به ایمیل شما ارسال شد');
-      setUserEmail(data.email);
-      setStep(2);
-    }else if (step === 2){
-      
-      const res = await verifyMessageAPI(userEmail , data.verifyCode);
-            toast.success(res?.message || 'کد تایید شد');
-  setStep(3);
-    } else if (step === 3){
-      const res = await registerAPI({
-        gmail: userEmail,
-        password:data.password,
-        phoneNumber: data.phoneNumber
-      });
-                  toast.success(res?.message || 'ثبت نام با موفقیت انجام شد  ');
-                  navigate('/login');
-    }
-  }catch (error){
-   const errMsg = error.response?.data?.message || "خطایی در ثبت‌نام رخ داد";
-      setServerError(errMsg);
-    toast.error(errMsg); 
-  }
-};
-
   const source = skin === "dark" ? illustrationsDark : illustrationsLight;
+  
+  const [email,setEmail] = useState("");
+  const[step ,setStep] = useState(1);
+  
+  const onSubmit = async (e) => {
+    e.preventDefault();
+
+    const trimmedEmail = email.trim();
+    setEmail(trimmedEmail);
+
+      if (!trimmedEmail) {
+        toast.error("لطفاً ایمیل خود را وارد کنید.");
+        return;
+      }
+
+    const currentOrigin = window.location.origin;
+    try{
+      const result = await forgetPasswordAPI(trimmedEmail, `${currentOrigin}/reset-password`);
+
+      if(result.success){
+        setStep(2);
+      } else {
+      toast.error("ارسال لینک بازیابی انجام نشد دوباره تلاش کنید");
+    }
+    }catch(error){
+    const message =
+    error.response?.data?.message || "ارسال لینک بازیابی انجام نشد دوباره تلاش کنید";
+     toast.error(message);    }
+  }
+
+
 
   return (
     <div className="auth-wrapper auth-cover">
@@ -169,182 +148,61 @@ const onSubmit = async (data) => {
           lg="4"
           sm="12"
         >
-          <Col className="px-xl-2 mx-auto" xs="12" sm="8" md="6" lg="12">
-            <CardTitle tag="h2" className="fw-bold mb-1">
-              Adventure starts here 🚀
-            </CardTitle>
-            <CardText className="mb-2">
-              Make your app management easy and fun!
-            </CardText>
-            <Form
-              className="auth-register-form mt-2"
-               onSubmit={handleSubmit(onSubmit)}                            >
-
-
-                  <div className="mb-1">
-                    <Label className="form-label" for="register-email">
-                      Email
-                    </Label>
-                    
-                    <Controller
-                      control={control}
-                      name="email"
-                      rules={{
-                        required: "ایمیل الزامی است",
-                        pattern: {
-                          value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                          message: "فرمت ایمیل نامعتبر است"
-                        }
-                      }}
-                      render={({ field }) => (
-                        <Input
-                          type="email"
-                          disabled={step > 1} 
-                          id="register-email"
-                          placeholder="john@example.com"
-                          invalid={errors.email ? true : false}
-                          {...field}
-                        />
-                      )}
-                    />
-
-                    {errors.email && (
-                      <span className="text-danger">{errors.email.message}</span>
-                    )}
-                  </div>
-                    {step === 2 &&(
-                      <div className="mb-1">
-                        <Label className="form-label" for="verifycode">
-                          کد تایید
-                        </Label>
-                      <Controller
-                        id="verifyCode"
-                        name="verifyCode"
-                       control={control}
-                       rules={{required :'کد تایید الزامی است'}}
-                       render={({field}) => (
-                        <Input
-                        {...field}
-                        placeholder="123456"
-                        invalid={!!errors.verifyCode}
-                         autoFocus
-
-                        />
-                       )}
-                          />
-                          {errors.verifyCode && <FormFeedback>{errors.verifyCode.message}</FormFeedback>}
-                      </div>
-                    )}
-
-
-
-              {step === 3 && (
-                     <div className="mb-1">
-                  <Label className="form-label" for="register-username">
-                    phoneNumber
-                  </Label>
-                  
-                  <Controller
-                    control={control}
-                    name="phoneNumber"
-                    rules={{ required: "شماره تلفن الزامی است" }}
-                    render={({ field }) => (
-                      <Input
-                        type="text"
-                        id="register-phoneNumber"
-                        placeholder="phoneNumber"
-                        autoFocus
-                        invalid={errors.phoneNumber ? true : false}
-                        {...field}
-                      />
-                    )}
-                  />
-
-                  {errors.phoneNumber  && (
-                    <span className="text-danger">{errors.phoneNumber.message}</span>
-                  )}
-                </div>
-                    )}
-                    {step === 3 && (
+          <Col className="px-xl-2 mx-auto" sm="8" md="6" lg="12">
+              {step === 1 ? (
+                <>
+                  <CardTitle tag="h2" className="fw-bold mb-1">
+                    Forgot Password? 🔒
+                  </CardTitle>
+                  <CardText className="mb-2">
+                    Enter your email and we'll send you instructions to reset your password
+                  </CardText>
+                  <Form className="auth-forgot-password-form mt-2" onSubmit={onSubmit}>
                     <div className="mb-1">
-                      <Label className="form-label" for="login-password">Password</Label>
-                      <Controller
-                        name="password"
-                        control={control}
-                          rules={{
-                            required: "رمز عبور را وارد کنید",
-                            minLength: {
-                              value: 6,
-                              message: "رمز عبور باید حداقل ۶ کاراکتر باشد"
-                            }
-                          }}
-                        render={({ field }) => (
-                          <Input
-                            {...field}
-                            type="password"
-                            id="login-password"
-                            invalid={!!errors.password}
-                          />
-                        )}
+                      <Label className="form-label" for="login-email">
+                        Email
+                      </Label>
+                      <Input
+                        type="email"
+                        id="login-email"
+                        placeholder="john@example.com"
+                        autoFocus
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        
                       />
-                      {errors.password && <span className="text-danger">{errors.password.message}</span>}
                     </div>
-                                      )}
-
-
-              <div className="form-check mb-1">
-                <Input type="checkbox" id="terms" />
-                <Label className="form-check-label" for="terms">
-                  I agree to
-                  <a
-                    className="ms-25"
-                    href="/"
-                    onClick={(e) => e.preventDefault()}
-                  >
-                    privacy policy & terms
-                  </a>
-                </Label>
-              </div>
-              {serverError && (
-                <div className="text-danger small mb-1 text-center">
-                  {serverError}
-                </div>
-              )}
-
-                <Button color="primary" block type="submit">            
-                    {step === 1 && 'ارسال کد تایید'}
-                      {step === 2 && 'تایید کد'}
-                      {step === 3 && 'تکمیل و ساخت حساب'}
+                    <Button color="primary" block>
+                      Send reset link
+                    </Button>
+                  </Form>
+                </>
+              ) : (
+                <>
+                <CardTitle tag="h2" className="fw-bold mb-1">
+                    Check your Email ✉️
+                </CardTitle>
+                  <CardText className="mb-2">
+                  We have sent a password reset link to <strong>{email}</strong>. 
+                    Please check your inbox and follow the instructions.
+                </CardText>
+              <Button color="secondary" block onClick={() => setStep(1)}>
+                  Resend or Change Email
               </Button>
-            </Form>
-            <p className="text-center mt-2">
-              <span className="me-25">از قبل حساب کاربری دارید؟</span>
+                      <p className="text-center mt-2">
               <Link to="/login">
-                <span>وارد شوید</span>
+                <ChevronLeft className="rotate-rtl me-25" size={14} />
+                <span className="align-middle">Back to login</span>
               </Link>
             </p>
-            <div className="divider my-2">
-              <div className="divider-text">or</div>
-            </div>
-            <div className="auth-footer-btn d-flex justify-content-center">
-              <Button color="facebook">
-                <Facebook size={14} />
-              </Button>
-              <Button color="twitter">
-                <Twitter size={14} />
-              </Button>
-              <Button color="google">
-                <Mail size={14} />
-              </Button>
-              <Button className="me-0" color="github">
-                <GitHub size={14} />
-              </Button>
-            </div>
-          </Col>
+              </>
+              )}
+            </Col>
+
         </Col>
       </Row>
     </div>
   );
 };
 
-export default Register;
+export default ForgotPassword;

@@ -1,31 +1,36 @@
-import { Cpu, CheckCircle, FileText, Users } from 'react-feather'
+import { Users, UserCheck, AlertTriangle, Activity } from 'react-feather'
 import { Row, Col } from 'reactstrap'
 import StatsHorizontal from '@components/widgets/stats/StatsHorizontal'
-{/*کارت های بالا توی داشبورد */}
-const CourseStats = ({ data }) => {
+
+const UserStats = ({ reportData }) => {
+  const allUser = reportData?.allUser || 0
+  const inCompeletUserCount = reportData?.inCompeletUserCount || 0
+  const activeUserPercent = reportData?.activeUserPercent || 0
+  const interActiveUserPercent = reportData?.interActiveUserPercent || 0
+
   const statsData = [
     {
-      title: 'کل کاربر',
-      count: '6,821', 
-      icon: <Cpu size={21} />,
+      title: 'کل کاربران',
+      count: Number(allUser).toLocaleString('fa-IR'),
+      icon: <Users size={21} />,
       color: 'primary'
     },
     {
-      title: 'کاربرهای فعال',
-      count: '4,473', 
-      icon: <CheckCircle size={21} />,
+      title: 'کاربران فعال',
+      count: `${Number(activeUserPercent).toLocaleString('fa-IR')}٪`,
+      icon: <UserCheck size={21} />,
       color: 'success'
     },
     {
-      title: 'در انتظار تایید',
-      count: '1,420', 
-      icon: <FileText size={21} />,
+      title: 'اطلاعات ناقص',
+      count: Number(inCompeletUserCount).toLocaleString('fa-IR'),
+      icon: <AlertTriangle size={21} />,
       color: 'warning'
     },
     {
-      title: 'کل ثبت‌نام‌ها',
-      count: '5893', 
-      icon: <Users size={21} />,
+      title: 'نرخ تعامل',
+      count: `${Number(interActiveUserPercent).toLocaleString('fa-IR')}٪`,
+      icon: <Activity size={21} />,
       color: 'info'
     }
   ]
@@ -46,4 +51,4 @@ const CourseStats = ({ data }) => {
   )
 }
 
-export default CourseStats
+export default UserStats

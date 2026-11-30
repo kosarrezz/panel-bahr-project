@@ -14,6 +14,8 @@ import {
   activeAndDeactiveCourseApi,
   getCourseDetailsApi,
 } from "../../services/courses/course.service";
+import { getDashboardReportApi } from "../../services/report.service/reportservice";
+
 import { Eye, Edit, XCircle, Search, CheckCircle } from "react-feather";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -39,6 +41,10 @@ const renderDescription = (describeString) => {
 const Courses = () => {
   const navigate = useNavigate();
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalRows, setTotalRows] = useState(0);
+
   const [searchTerm, setsearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
 
@@ -48,14 +54,16 @@ const Courses = () => {
   const [isOpenDetail, setIsOpenDetail] = useState(false);
   const [courseDetail, setCourseDetail] = useState(null);
 
+  const [dashboardReport, setDashboardReport] = useState(null);
+
   const fetchCourses = async () => {
     setIsLoading(true);
     setHasError(false);
     //ارسالیapi
     try {
       const data = await getCourseListApi({
-        PageNumber: 1,
-        RowsOfPage: 50,
+        PageNumber: currentPage,
+        RowsOfPage: rowsPerPage,
         SortingCol: "title",
         Query: debouncedSearchTerm,
       });
@@ -64,7 +72,8 @@ const Courses = () => {
         throw new Error(data.message || "دریافت دوره ها انجام نشد");
       }
 
-      setCourses(data?.courseDtos ?? []);
+      setCourses(data.courseDtos);
+      setTotalRows(data.totalCount);
     } catch (error) {
       setHasError(true);
 
@@ -78,7 +87,8 @@ const Courses = () => {
   //سرح
   useEffect(() => {
     fetchCourses();
-  }, [debouncedSearchTerm]);
+  }, [currentPage, rowsPerPage, debouncedSearchTerm]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -103,6 +113,17 @@ const Courses = () => {
       toast.error(serverMessage || "خطا در برقراری ارتباط با سرور");
     }
   };
+  //کارت های بالا
+  useEffect(() => {
+    const fetchReport = async () => {
+      try {
+        const res = await getDashboardReportApi();
+        setDashboardReport(res);
+      } catch (err) {
+      }
+    };
+    fetchReport();
+  }, []);
   //جزییات دوره
   const handleOpenDetail = async (courseId) => {
     try {
@@ -253,7 +274,7 @@ const Courses = () => {
 
   return (
     <>
-      <CourseStats />
+      <CourseStats reportData={dashboardReport} totalCourses={totalRows} />
 
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
@@ -298,6 +319,14 @@ const Courses = () => {
             pagination
             data={courses}
             sortServer
+            paginationServer
+            paginationTotalRows={totalRows}
+            paginationPerPage={rowsPerPage}
+            onChangePage={(page) => setCurrentPage(page)}
+            onChangeRowsPerPage={(newPerPage, page) => {
+              setRowsPerPage(newPerPage);
+              setCurrentPage(page);
+            }}
             customStyles={customStyles}
             progressPending={isLoading}
             progressComponent={
