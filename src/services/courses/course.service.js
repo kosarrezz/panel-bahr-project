@@ -49,3 +49,13 @@ export const updateCourseApi = async (courseData) => {
     throw error;
   }
 };
+
+
+export const getCourseById = async (courseId) => {
+  try {
+    const response = await http.get(`/Course/${courseId}`)
+    return response.data
+  } catch (error) {
+    throw error
+  }
+};

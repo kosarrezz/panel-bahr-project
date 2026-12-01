@@ -1,4 +1,4 @@
-import {  Home, Globe  ,Book,PlusCircle , UserPlus,Users, FilePlus,Calendar,Send ,Edit3,  Layers ,PlusSquare  } from "react-feather";
+import {  Home, Globe  ,Book,Airplay  , UserPlus,Users, FilePlus,Calendar ,Edit3,  Layers ,PlusSquare   } from "react-feather";
 
 export default [
   {
@@ -10,7 +10,7 @@ export default [
 
   {
     id: "courses",
-    title: "دوره ها ",
+    title: "مدیریت دوره ها ",
     icon: <Book size={20} />,
     children: [
       {
@@ -29,7 +29,7 @@ export default [
   },
     {
     id: "Users",
-    title: "کاربر ها ",
+    title: "مدیریت کاربر ها ",
     icon: <Users size={20} />,
     children: [
       {
@@ -48,7 +48,7 @@ export default [
   },
       {
     id: "News",
-    title: "اخبار ",
+    title:  "مدیریت اخبار  ",
     icon: <Globe  size={20} />,
     children: [
       {
@@ -67,7 +67,7 @@ export default [
   },
         {
     id: "Reserve",
-    title: "رزروها ",
+    title:  " مدیریت رزروها ",
     icon: <Calendar   size={20} />,
     children: [
       {
@@ -81,7 +81,7 @@ export default [
   },
       {
     id: "Building",
-    title: "ساختمان ",
+    title: "مدیریت ساختمان ها ",
     icon: <Layers size={20} />,
     children: [
       {
@@ -95,6 +95,26 @@ export default [
         title: " اضافه کردن ساختمان ",
         icon: <PlusSquare  size={12} />,
         navLink: "/building/add",
+      },
+    ],
+  },
+
+    {
+    id: "ClassRoom",
+    title: "مدیریت کلاس ها ",
+    icon: <Airplay   size={20} />,
+    children: [
+      {
+        id: "Building",
+        title: "لیست کلاس ها",
+        icon: <Airplay   size={12} />,
+        navLink: "/classRoom",
+      },
+            {
+        id: "AddClassRoom",
+        title: " اضافه کردن کلاس ",
+        icon: <PlusSquare  size={12} />,
+        navLink: "/classRoom/add",
       },
     ],
   }

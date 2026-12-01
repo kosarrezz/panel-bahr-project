@@ -5,7 +5,7 @@ import { Search, Eye, Edit } from "react-feather";
 import toast from "react-hot-toast";
 import { getUserListApi } from "../../services/user/user-services";
 import { useNavigate } from "react-router-dom";
-import { Modal, ModalHeader, ModalBody } from "reactstrap";
+import { Modal, ModalHeader, ModalBody ,ModalFooter,Button} from "reactstrap";
 import UserStats from "./UsersStats";
 import { getDashboardReportApi } from "../../services/report.service/reportservice";
 
@@ -145,9 +145,8 @@ const Users = () => {
           <span
             role="button"
             className="cursor-pointer text-secondary"
-            onClick={() => {
-              handleOpenDetail(row);
-            }}
+             onClick={() => navigate(`/user/detail/${row.id}`)}
+
             title="مشاهده جزئیات"
           >
             <Eye size={17} />
@@ -214,7 +213,6 @@ const Users = () => {
 },
 
   };
-
   return (
     <>
       <UserStats reportData={dashboardReport} />
@@ -291,62 +289,6 @@ const Users = () => {
               )
             }
           />
-          <Modal
-            isOpen={isOpenDetail}
-            toggle={() => setIsOpenDetail(!isOpenDetail)}
-            className="modal-dialog-centered modal-lg"
-          >
-            <ModalHeader
-              toggle={() => setIsOpenDetail(!isOpenDetail)}
-              className="bg-primary text-white"
-            >
-              جزئیات کاربر:{usersDetail?.userName || "کاربر"}
-            </ModalHeader>
-            <ModalBody>
-              {usersDetail ? (
-                <div className="row gy-2">
-                  <div className="col-md-6">
-                    <span className="fw-bold">نام : </span>
-                    <span>{usersDetail.fName || "ثبت نشده"}</span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> نام خانوادگی: </span>
-                    {usersDetail.lName || "نامشخص"}
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> نام کاربری:</span>
-                    <span>{usersDetail.userName || "نامشخص"}</span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> ایمیل:</span>
-                    <span>{usersDetail.gmail || "نامشخص"}</span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> شماره تماس :</span>
-                    <span>{usersDetail.phoneNumber || "نامشخص"} </span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold">درباره کاربر: </span>
-                    <span>{usersDetail.userAbout || "نامشخص"} </span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> لینک تلگرام:</span>
-                    <span>{usersDetail.telegramLink || "نامشخص"}</span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> آدرس منزل: </span>
-                    <span>{usersDetail.homeAdderess || "نامشخص"} </span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> کد ملی: </span>
-                    <span>{usersDetail.nationalCode || "نامشخص"} </span>
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center p-3">در حال دریافت اطلاعات...</div>
-              )}
-            </ModalBody>
-          </Modal>
         </CardBody>
       </Card>
     </>

@@ -33,18 +33,24 @@ const Register = lazy(() => import("../../pages/Auth/Register"));
 const ForgotPassword = lazy(() => import("../../pages/Auth/ForgotPassword"));
 const Error = lazy(() => import("../../pages/Error"));
 const Sample = lazy(() => import("../../pages/Sample"));
- const AddCourse = lazy(() => import("../../pages/courses/AddCourse"));
+const AddCourse = lazy(() => import("../../pages/courses/AddCourse"));
 const EditCourse = lazy(() => import("../../pages/courses/EditCourse"));
-const Users = lazy (() => import ("../../pages/user/Users"));
-const AddUsers = lazy (() => import ("../../pages/user/AddUsers"));
-  const EditUsers = lazy (() => import("../../pages/user/EditUsers"));
-const News = lazy (() => import("../../pages/news/News"));
-const AddNews = lazy (() => import("../../pages/news/AddNews"));
-const EditNews = lazy (() => import("../../pages/news/EditNews"));
-const CourseReserve = lazy (() => import("../../pages/reserve/CourseReserve"))
-const Building = lazy (() => import ("../../pages/Building/Building"))
-const AddBuilding = lazy (() => import ("../../pages/Building/AddBuilding"))
-const EditBuilding = lazy (() => import ("../../pages/Building/EditBuilding"))
+const DetailCourse = lazy(() => import("../../pages/courses/DetailCourses/DetailCourses"),
+);
+const Users = lazy(() => import("../../pages/user/Users"));
+const AddUsers = lazy(() => import("../../pages/user/AddUsers"));
+const EditUsers = lazy(() => import("../../pages/user/EditUsers"));
+const DetailUser = lazy(() => import("../../pages/user/DetailUser/DetailUser") );
+const News = lazy(() => import("../../pages/news/News"));
+const AddNews = lazy(() => import("../../pages/news/AddNews"));
+const EditNews = lazy(() => import("../../pages/news/EditNews"));
+const CourseReserve = lazy(() => import("../../pages/reserve/CourseReserve"));
+const Building = lazy(() => import("../../pages/Building/Building"));
+const AddBuilding = lazy(() => import("../../pages/Building/AddBuilding"));
+const EditBuilding = lazy(() => import("../../pages/Building/EditBuilding"));
+const ClassRoom = lazy(() => import("../../pages/ClassRoom/ClassRoom"));
+const AddClassRoom = lazy(() => import("../../pages/ClassRoom/AddClassRoom"));
+const EditClassRoom = lazy(() => import("../../pages/ClassRoom/EditClassRoom"));
 
 // ** Merge Routes   const AddCourse = lazy(() => import("../../pages/AddCourse"));
 
@@ -66,55 +72,74 @@ const Routes = [
     path: "/courses-page",
     element: <Courses />,
   },
-  
-     {
-     path: "/courses/add",
-     element: <AddCourse />,
-   },
-     {
-     path: "/courses/edit/:id",
-     element: <EditCourse />,
-   },
-      {
-     path: "/users",
-     element: <Users />,
-   },
-      {
-     path: "/users/add",
-     element: <AddUsers />,
-   },
-        {
-     path: "/users/edit/:id",
-     element: <EditUsers />,
-   },
-         {
-     path: "/news",
-     element: <News />,
-   },
-      {
-     path: "/news/add",
-     element: <AddNews />,
-   },
-           {
-     path: "/news/edit/:id",
-     element: <EditNews />,
-   },
-     {
-     path: "/Reserve",
-     element: <CourseReserve />,
-   },
-           {
-     path: "/building",
-     element: <Building />,
-   },
-     {
-     path: "/building/add",
-     element: <AddBuilding />,
-   },
-     {
-     path: "/building/edit/:id",
-     element: <EditBuilding />,
-   },
+  {
+    path: "courses/detail/:id",
+    element: <DetailCourse />,
+  },
+  {
+    path: "/courses/add",
+    element: <AddCourse />,
+  },
+  {
+    path: "/courses/edit/:id",
+    element: <EditCourse />,
+  },
+  {
+    path: "/users",
+    element: <Users />,
+  },
+  {
+    path: "/users/add",
+    element: <AddUsers />,
+  },
+  {
+    path: "/users/edit/:id",
+    element: <EditUsers />,
+  },
+    {
+    path: "user/detail/:id",
+    element: <DetailUser />,
+  },
+  {
+    path: "/news",
+    element: <News />,
+  },
+  {
+    path: "/news/add",
+    element: <AddNews />,
+  },
+  {
+    path: "/news/edit/:id",
+    element: <EditNews />,
+  },
+  {
+    path: "/Reserve",
+    element: <CourseReserve />,
+  },
+  {
+    path: "/building",
+    element: <Building />,
+  },
+  {
+    path: "/building/add",
+    element: <AddBuilding />,
+  },
+  {
+    path: "/building/edit/:id",
+    element: <EditBuilding />,
+  },
+  {
+    path: "/classRoom",
+    element: <ClassRoom />,
+  },
+  {
+    path: "/classRoom/add",
+    element: <AddClassRoom />,
+  },
+  {
+    path: "/classRoom/edit/:id",
+    element: <EditClassRoom />,
+  },
   {
     path: "/login",
     element: <Login />,
@@ -136,8 +161,8 @@ const Routes = [
       layout: "blank",
     },
   },
-    {
-    path: '/reset-password/:token',
+  {
+    path: "/reset-password/:token",
     element: <ResetPassword />,
     meta: {
       layout: "blank",
@@ -180,7 +205,7 @@ const MergeLayoutRoutes = (layout, defaultLayout) => {
       if (
         (route.meta && route.meta.layout && route.meta.layout === layout) ||
         ((route.meta === undefined || route.meta.layout === undefined) &&
-        defaultLayout === layout)
+          defaultLayout === layout)
       ) {
         const RouteTag = PublicRoute;
 

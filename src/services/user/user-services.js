@@ -16,3 +16,12 @@ export const updateUser  = async(id, payload) => {
 }  )
     return response.data
 }
+
+export const getUserById = async (userId) => {
+  try {
+    const response = await http.get(`/User/UserDetails/${userId}`)
+    return response.data
+  } catch (error) {
+    throw error
+  }
+}

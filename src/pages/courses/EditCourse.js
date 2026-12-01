@@ -1,5 +1,16 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { Spinner, Card, CardBody } from "reactstrap";
+import {
+  Spinner,
+  Card,
+  CardBody,
+  Row,
+  Col,
+  Form,
+  FormGroup,
+  Label,
+  Input,
+  Button,
+} from "reactstrap";
 import { useForm, Controller } from "react-hook-form";
 import { useEffect, useState } from "react";
 import {
@@ -17,7 +28,7 @@ const EditCourse = () => {
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
       title: "",
@@ -47,10 +58,12 @@ const EditCourse = () => {
           TeacherId: res.teacherId ?? "",
         });
       } catch (error) {
+        toast.error("دریافت اطلاعات دوره انجام نشد");
       } finally {
         setLoading(false);
       }
     };
+
     fetchId();
   }, [id, reset]);
 
@@ -68,235 +81,126 @@ const EditCourse = () => {
       formData.append("EndTime", data.endTime);
       formData.append("TeacherId", data.TeacherId);
 
-      for (const [key, value] of formData.entries()) {
-      }
+      await updateCourseApi(formData);
 
-      const updateResult = await updateCourseApi(formData);
-
-      toast.success("درخواست ویرایش ارسال شد");
+      toast.success("تغییرات دوره با موفقیت ثبت شد");
       navigate("/courses-page");
     } catch (error) {
-      if (error.response?.data) {
-      }
+      toast.error("ثبت تغییرات دوره انجام نشد");
     }
   };
 
   if (loading) {
     return (
       <div
-        className="d-flex justify-content-center align-items-center"
+        className="d-flex justify-content-center align-items-center gap-2"
         style={{ minHeight: "300px" }}
       >
         <Spinner color="primary" />
-        <span className="ms-1">در حال بارگذاری اطلاعات دوره...</span>
+        <span className="text-muted">در حال بارگذاری اطلاعات دوره...</span>
       </div>
     );
   }
 
+  const renderField = (name, label, options = {}) => (
+    <FormGroup className="mb-2">
+      <Label for={name} className="fw-semibold">
+        {label}
+      </Label>
+      <Controller
+        name={name}
+        control={control}
+        rules={options.rules}
+        render={({ field }) => (
+          <Input
+            {...field}
+            id={name}
+            type={options.type || "text"}
+            rows={options.rows}
+            placeholder={options.placeholder || label}
+            invalid={Boolean(errors[name])}
+          />
+        )}
+      />
+      {errors[name] && (
+        <small className="text-danger d-block mt-50">
+          {errors[name].message}
+        </small>
+      )}
+    </FormGroup>
+  );
+
   return (
-    <div>
-      <Card>
-        <CardBody>
-          <h4> Edit Co: {id}</h4>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <label htmlFor="title">نام دوره</label>
-            <Controller
-              name="title"
-              control={control}
-              rules={{ required: "نام دوره الزامی است" }}
-              render={({ field }) => (
-                <>
-                  <input
-                    {...field}
-                    id="title"
-                    type="text"
-                    className={`form-control ${
-                      errors.title ? "is-invalid" : ""
-                    }`}
-                  />
-                  {errors.title && (
-                    <small className="text-danger">
-                      {errors.title.message}
-                    </small>
-                  )}
-                </>
-              )}
-            />
+    <div className="content-body">
+      <Card className="shadow-sm">
+        <CardBody className="p-2 p-md-3">
+          <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-1 mb-2 pb-2 border-bottom">
+            <div>
+              <h4 className="  text-primary mb-50 ">ویرایش دوره</h4>
+              <span className="text-muted small">شناسه دوره: {id}</span>
+            </div>
+          </div>
 
-            <label htmlFor="miniDescribe">توضیحات کوتاه دوره</label>
-            <Controller
-              name="miniDescribe"
-              control={control}
-              rules={{ required: " توضیحات دوره الزامی است" }}
-              render={({ field }) => (
-                <>
-                  <input
-                    {...field}
-                    type="text"
-                    id="miniDescribe"
-                    className={`form-control ${
-                      errors.miniDescribe ? "is-invalid" : ""
-                    }`}
-                  />
-                  {errors.miniDescribe && (
-                    <small className="text-danger">
-                      {errors.miniDescribe.message}
-                    </small>
-                  )}
-                </>
-              )}
-            />
+          <Form onSubmit={handleSubmit(onSubmit)}>
+            <Row>
+              <Col md="6">{renderField("title", "نام دوره", {
+                rules: { required: "نام دوره الزامی است" },
+              })}</Col>
 
-            <label htmlFor="describe">توضیحات دوره</label>
-            <Controller
-              name="describe"
-              control={control}
-              rules={{ required: "توضیحات دوره الزامی است" }}
-              render={({ field }) => (
-                <>
-                  <textarea
-                    {...field}
-                    id="describe"
-                    className={`form-control ${
-                      errors.describe ? "is-invalid" : ""
-                    }`}
-                    rows="5"
-                  />
-                  {errors.describe && (
-                    <small className="text-danger">
-                      {errors.describe.message}
-                    </small>
-                  )}
-                </>
-              )}
-            />
+              <Col md="6">{renderField("miniDescribe", "توضیحات کوتاه دوره", {
+                rules: { required: "توضیحات کوتاه دوره الزامی است" },
+              })}</Col>
 
-            <label htmlFor="capacity">ظرفیت دوره</label>
-            <Controller
-              name="capacity"
-              control={control}
-              rules={{ required: "ظرفیت دوره الزامی است" }}
-              render={({ field }) => (
-                <>
-                  <input
-                    {...field}
-                    type="number"
-                    id="capacity"
-                    className={`form-control ${
-                      errors.capacity ? "is-invalid" : ""
-                    }`}
-                  />
-                  {errors.capacity && (
-                    <small className="text-danger">
-                      {errors.capacity.message}
-                    </small>
-                  )}
-                </>
-              )}
-            />
+              <Col md="12">{renderField("describe", "توضیحات دوره", {
+                rules: { required: "توضیحات دوره الزامی است" },
+                rows: 4,
+                type: "textarea",
+              })}</Col>
 
-            <label htmlFor="cost">قیمت دوره</label>
-            <Controller
-              name="cost"
-              control={control}
-              rules={{ required: "قیمت دوره الزامی است" }}
-              render={({ field }) => (
-                <>
-                  <input
-                    {...field}
-                    type="text"
-                    id="cost"
-                    className={`form-control ${
-                      errors.cost ? "is-invalid" : ""
-                    }`}
-                  />
-                  {errors.cost && (
-                    <small className="text-danger">{errors.cost.message}</small>
-                  )}
-                </>
-              )}
-            />
-            <label htmlFor="startTime">شروع دوره</label>
-            <Controller
-              name="startTime"
-              control={control}
-              rules={{ required: "تاریخ شروع دوره الزامی است" }}
-              render={({ field }) => (
-                <>
-                  <input
-                    {...field}
-                    type="text"
-                    id="startTime"
-                    className={`form-control ${
-                      errors.startTime ? "is-invalid" : ""
-                    }`}
-                  />
-                  {errors.startTime && (
-                    <small className="text-danger">
-                      {errors.startTime.message}
-                    </small>
-                  )}
-                </>
-              )}
-            />
-            <label htmlFor="endTime">پایان دوره</label>
-            <Controller
-              name="endTime"
-              control={control}
-              rules={{ required: "تاریخ پایان دوره الزامی است" }}
-              render={({ field }) => (
-                <>
-                  <input
-                    {...field}
-                    type="text"
-                    id="endTime"
-                    className={`form-control ${
-                      errors.endTime ? "is-invalid" : ""
-                    }`}
-                  />
-                  {errors.endTime && (
-                    <small className="text-danger">
-                      {errors.endTime.message}
-                    </small>
-                  )}
-                </>
-              )}
-            />
+              <Col md="6">{renderField("capacity", "ظرفیت دوره", {
+                rules: { required: "ظرفیت دوره الزامی است" },
+                type: "number",
+              })}</Col>
 
-            <label htmlFor="TeacherId"> نام استاد</label>
-            <Controller
-              name="TeacherId"
-              control={control}
-              rules={{ required: "  اسم استاد الزامی است" }}
-              render={({ field }) => (
-                <>
-                  <input
-                    {...field}
-                    type="text"
-                    id="TeacherId"
-                    className={`form-control ${
-                      errors.TeacherId ? "is-invalid" : ""
-                    }`}
-                  />
-                  {errors.TeacherId && (
-                    <small className="text-danger">
-                      {errors.TeacherId.message}
-                    </small>
-                  )}
-                </>
-              )}
-            />
-            <button type="submit" className="btn btn-primary mt-2">
-              ذخیره تغییرات
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline-secondary mt-2 ms-1"
-              onClick={() => navigate("/courses-page")}
-            >
-              انصراف
-            </button>
-          </form>
+              <Col md="6">{renderField("cost", "قیمت دوره", {
+                rules: { required: "قیمت دوره الزامی است" },
+              })}</Col>
+
+              <Col md="6">{renderField("startTime", "شروع دوره", {
+                rules: { required: "تاریخ شروع دوره الزامی است" },
+              })}</Col>
+
+              <Col md="6">{renderField("endTime", "پایان دوره", {
+                rules: { required: "تاریخ پایان دوره الزامی است" },
+              })}</Col>
+
+              <Col md="6">{renderField("TeacherId", "شناسه استاد", {
+                rules: { required: "شناسه استاد الزامی است" },
+              })}</Col>
+            </Row>
+
+            <div className="d-flex flex-wrap justify-content-end gap-1 mt-2 pt-2 border-top">
+              <Button
+                color="secondary"
+                outline
+                type="button"
+                onClick={() => navigate("/courses-page")}
+                disabled={isSubmitting}
+              >
+                انصراف
+              </Button>
+              <Button color="primary" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <Spinner size="sm" className="me-50" />
+                    در حال ذخیره...
+                  </>
+                ) : (
+                  "ذخیره تغییرات"
+                )}
+              </Button>
+            </div>
+          </Form>
         </CardBody>
       </Card>
     </div>

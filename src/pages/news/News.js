@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Search, Eye, Edit, CheckCircle, XCircle } from "react-feather";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
-import { Modal, ModalHeader, ModalBody } from "reactstrap";
+import { Modal, ModalHeader, ModalBody,ModalFooter,Button } from "reactstrap";
 import {
   activeAndDeactiveNewsApi,
   getNewsListApi,
@@ -315,59 +315,129 @@ const News = () => {
               )
             }
           />
-          <Modal
-            isOpen={isOpenDetail}
-            toggle={() => setIsOpenDetail(!isOpenDetail)}
-            className="modal-dialog-centered modal-lg"
-          >
-            <ModalHeader
-              toggle={() => setIsOpenDetail(!isOpenDetail)}
-              className="bg-primary text-white"
-            >
-              جزئیات خبر:{NewsDetail?.userName || "خبر"}
-            </ModalHeader>
-            <ModalBody>
-              {NewsDetail ? (
-                <div className="row gy-2">
-                  <div className="col-md-6">
-                    <span className="fw-bold"> نام خبر : </span>
-                    <span>{NewsDetail.title || "ثبت نشده"}</span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> عنوان : </span>
-                    {NewsDetail.googleTitle || "نامشخص"}
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> عنوان دوم :</span>
-                    <span>{NewsDetail.googleDescribe || "نامشخص"}</span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> تاریخ انتشار :</span>
-                    <span>{NewsDetail.insertDate || "نامشخص"}</span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold"> تاریخ آپدیت : </span>
-                    <span>{NewsDetail.updateDate || "نامشخص"} </span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold">نویسنده خبر : </span>
-                    <span>{NewsDetail.addUserFullName || "نامشخص"} </span>
-                  </div>
+<Modal
+  isOpen={isOpenDetail}
+  toggle={() => setIsOpenDetail(!isOpenDetail)}
+  className="modal-dialog-centered modal-lg"
+>
+  <ModalHeader
+    toggle={() => setIsOpenDetail(!isOpenDetail)}
+    className="bg-transparent pb-0"
+  >
+    <div className="d-flex align-items-center gap-1">
+      <span className="fs-5 fw-bolder text-primary">جزئیات خبر</span>
+      {NewsDetail?.title && (
+        <span className="badge bg-light-primary text-primary">
+          {NewsDetail.title}
+        </span>
+      )}
+    </div>
+  </ModalHeader>
 
-                  <div className="col-12">
-                    <span className="fw-bold"> توضیحات کوتاه:</span>
-                    <span>{NewsDetail.miniDescribe || "نامشخص"}</span>
-                  </div>
-                  <div className="col-12">
-                    <span className="fw-bold"> توضیحات کامل :</span>
-                    <span>{NewsDetail.describe || "نامشخص"} </span>
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center p-3">در حال دریافت اطلاعات...</div>
-              )}
-            </ModalBody>
-          </Modal>
+  <ModalBody className="pt-2">
+    {NewsDetail ? (
+      <div className="row g-2">
+        <div className="col-12 col-md-6">
+          <div className="p-1 border rounded bg-light">
+            <span className="text-muted d-block small mb-50">نام خبر</span>
+            <span className="fw-semibold text-dark">
+              {NewsDetail.title || "ثبت نشده"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-12 col-md-6">
+          <div className="p-1 border rounded bg-light">
+            <span className="text-muted d-block small mb-50">عنوان</span>
+            <span className="fw-semibold text-dark">
+              {NewsDetail.googleTitle || "نامشخص"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-12 col-md-6">
+          <div className="p-1 border rounded bg-light">
+            <span className="text-muted d-block small mb-50">عنوان دوم</span>
+            <span className="fw-semibold text-dark">
+              {NewsDetail.googleDescribe || "نامشخص"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-12 col-md-6">
+          <div className="p-1 border rounded bg-light">
+            <span className="text-muted d-block small mb-50">نویسنده خبر</span>
+            <span className="fw-semibold text-dark">
+              {NewsDetail.addUserFullName || "نامشخص"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-12 col-md-6">
+          <div className="p-1 border rounded bg-light">
+            <span className="text-muted d-block small mb-50">تاریخ انتشار</span>
+            <span className="fw-semibold text-dark">
+              {NewsDetail.insertDate || "نامشخص"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-12 col-md-6">
+          <div className="p-1 border rounded bg-light">
+            <span className="text-muted d-block small mb-50">تاریخ آپدیت</span>
+            <span className="fw-semibold text-dark">
+              {NewsDetail.updateDate || "نامشخص"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-12">
+          <div className="p-1 border rounded bg-light">
+            <span className="text-muted d-block small mb-50">توضیحات کوتاه</span>
+            <span className="fw-semibold text-dark">
+              {NewsDetail.miniDescribe || "نامشخص"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-12">
+          <div className="p-1 border rounded bg-light">
+            <span className="text-muted d-block small mb-50">توضیحات کامل</span>
+            <span className="fw-semibold text-dark">
+              {NewsDetail.describe || "نامشخص"}
+            </span>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div className="text-center py-3 text-muted">
+        در حال دریافت اطلاعات...
+      </div>
+    )}
+  </ModalBody>
+
+  <ModalFooter className="d-flex justify-content-between">
+    <Button
+      color="secondary"
+      outline
+      onClick={() => setIsOpenDetail(false)}
+    >
+      بستن
+    </Button>
+
+    <Button
+      color="primary"
+      onClick={() => {
+        setIsOpenDetail(false);
+        navigate(`/news/edit/${NewsDetail?.id}`);
+      }}
+      disabled={!NewsDetail?.id}
+    >
+      ویرایش خبر
+    </Button>
+  </ModalFooter>
+</Modal>
+
         </CardBody>
       </Card>
     </>

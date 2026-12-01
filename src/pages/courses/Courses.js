@@ -5,7 +5,9 @@ import {
   Modal,
   ModalHeader,
   ModalBody,
+  ModalFooter,
   Spinner,
+  Button 
 } from "reactstrap";
 import DataTable from "react-data-table-component";
 import { useState, useEffect } from "react";
@@ -191,7 +193,7 @@ const Courses = () => {
             role="button"
             className="cursor-pointer text-secondary"
             onClick={() => {
-              handleOpenDetail(row.courseId);
+            navigate(`/courses/detail/${row.courseId}`)
             }}
             title="مشاهده جزئیات"
           >
@@ -363,72 +365,117 @@ const Courses = () => {
               )
             }
           />
-          <Modal
-            isOpen={isOpenDetail}
-            toggle={() => setIsOpenDetail(!isOpenDetail)}
-            className="modal-dialog-centered modal-lg"
-          >
-            <ModalHeader
-              toggle={() => setIsOpenDetail(!isOpenDetail)}
-              className="bg-primary text-white"
-            >
-              جزئیات دوره: {courseDetail?.title || "در حال بارگذاری..."}
-            </ModalHeader>
-            <ModalBody>
-              {courseDetail ? (
-                <div className="row gy-2">
-                  <div className="col-md-6">
-                    <span className="fw-bold">نام مدرس: </span>
-                    <span>{courseDetail.teacherName || "ثبت نشده"}</span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold">وضعیت دوره: </span>
-                    <Badge color="light-info" pill>
-                      {courseDetail.statusName ||
-                        courseDetail.courseStatusName ||
-                        "نامشخص"}
-                    </Badge>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold">ظرفیت کل: </span>
-                    <span>
-                      {courseDetail.capacity
-                        ? `${courseDetail.capacity} نفر`
-                        : "نامشخص"}
-                    </span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold">قیمت دوره: </span>
-                    <span>
-                      {courseDetail.cost
-                        ? `${courseDetail.cost.toLocaleString("fa-IR")} تومان`
-                        : "رایگان"}
-                    </span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold">تعداد دانشجویان: </span>
-                    <span>{courseDetail.studentCount} نفر</span>
-                  </div>
-                  <div className="col-md-6">
-                    <span className="fw-bold">امتیاز دوره: </span>
-                    <span>{courseDetail.courseRate} از ۵</span>
-                  </div>
-                  {courseDetail.describe && (
-                    <div className="col-12 mt-2">
-                      <span className="fw-bold d-block mb-1">
-                        توضیحات دوره:
-                      </span>
-                      <p className="text-muted border p-2 rounded">
-                        {renderDescription(courseDetail.describe)}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="text-center p-3">در حال دریافت اطلاعات...</div>
-              )}
-            </ModalBody>
-          </Modal>
+         <Modal
+  isOpen={isOpenDetail}
+  toggle={() => setIsOpenDetail(!isOpenDetail)}
+  className="modal-dialog-centered modal-lg"
+>
+  <ModalHeader
+    toggle={() => setIsOpenDetail(!isOpenDetail)}
+    className="bg-primary text-white"
+  >
+    جزئیات دوره: {courseDetail?.title || "در حال بارگذاری..."}
+  </ModalHeader>
+
+  <ModalBody className="p-3">
+    {courseDetail ? (
+      <div className="row g-2">
+        <div className="col-md-6">
+          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+            <span className="text-muted small">نام مدرس:</span>
+            <span className="fw-bolder text-dark">
+              {courseDetail.teacherName || "ثبت نشده"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-md-6">
+          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+            <span className="text-muted small">وضعیت دوره:</span>
+            <Badge color="light-primary" pill className="px-2 py-1">
+              {courseDetail.statusName ||
+                courseDetail.courseStatusName ||
+                "نامشخص"}
+            </Badge>
+          </div>
+        </div>
+
+        <div className="col-md-6">
+          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+            <span className="text-muted small">ظرفیت کل:</span>
+            <span className="fw-bolder text-dark">
+              {courseDetail.capacity ? `${courseDetail.capacity} نفر` : "نامشخص"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-md-6">
+          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+            <span className="text-muted small">تعداد دانشجویان:</span>
+            <span className="fw-bolder text-dark">
+              {courseDetail.studentCount || 0} نفر
+            </span>
+          </div>
+        </div>
+
+        <div className="col-md-6">
+          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+            <span className="text-muted small">قیمت دوره:</span>
+            <span className="fw-bolder text-success">
+              {courseDetail.cost
+                ? `${courseDetail.cost.toLocaleString("fa-IR")} تومان`
+                : "رایگان"}
+            </span>
+          </div>
+        </div>
+
+        <div className="col-md-6">
+          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+            <span className="text-muted small">امتیاز دوره:</span>
+            <span className="fw-bolder text-warning">
+              {courseDetail.courseRate || 0} از 5 ⭐
+            </span>
+          </div>
+        </div>
+
+        {courseDetail.describe && (
+          <div className="col-12 mt-2">
+            <div className="p-3 rounded border bg-light">
+              <span className="fw-bold d-block mb-1 text-dark small">
+                توضیحات کامل دوره:
+              </span>
+              <div
+                className="text-muted small lh-base"
+                style={{ maxHeight: "160px", overflowY: "auto" }}
+              >
+                {renderDescription(courseDetail.describe)}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    ) : (
+      <div className="text-center py-4 text-muted">
+        در حال دریافت اطلاعات...
+      </div>
+    )}
+  </ModalBody>
+
+  <ModalFooter className="d-flex justify-content-between">
+
+    <Button
+      color="primary"
+      size="sm"
+      onClick={() => {
+        setIsOpenDetail(false)
+        navigate(`/courses/edit/${courseDetail?.courseId || courseDetail?.id}`)
+      }}
+    >
+      ویرایش دوره
+    </Button>
+  </ModalFooter>
+</Modal>
+
         </CardBody>
       </Card>
     </>
