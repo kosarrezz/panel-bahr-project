@@ -20,12 +20,7 @@ const UserTabs = ({ selectedUser }) => {
           درباره و تماس
         </div>
 
-        <div
-          onClick={() => setActiveTab('3')}
-          className={`cursor-pointer px-3 py-2 rounded ${activeTab === '3' ? 'bg-primary text-white' : 'bg-light'}`}
-        >
-          دوره‌ها و نقش‌ها
-        </div>
+      
       </div>
 
       <div>
@@ -49,13 +44,7 @@ const UserTabs = ({ selectedUser }) => {
           </div>
         )}
 
-        {activeTab === '3' && (
-          <div className='p-2'>
-            <p>تعداد دوره‌ها: {selectedUser?.courses?.length || 0}</p>
-            <p>تعداد رزروها: {selectedUser?.coursesReseves?.length || 0}</p>
-            <p>تعداد نقش‌ها: {selectedUser?.roles?.length || 0}</p>
-          </div>
-        )}
+
       </div>
     </div>
   )

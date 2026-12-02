@@ -1,7 +1,6 @@
-// ** React Imports
+import React, { useState, useEffect } from 'react'
 import Chart from 'react-apexcharts'
-
-// ** Reactstrap Imports
+import { getDashboardReportApi } from '../../../../services/report.service/reportservice'
 import {
   Row,
   Col,
@@ -13,16 +12,37 @@ import {
   DropdownToggle,
   UncontrolledButtonDropdown
 } from 'reactstrap'
-{/*جدول توی  داشبورد پایین کارت ها از کامپوننت اماده ویوکسی */}
+
 const RevenueReport = ({
   primary = '#7367f0',
   warning = '#ff9f43'
 }) => {
+  const [reportData, setReportData] = useState(null)
+
+  useEffect(() => {
+    const fetchReport = async () => {
+      try {
+        const result = await getDashboardReportApi()
+        setReportData(result)
+      } catch (error) {
+        console.error('Error fetching dashboard report:', error)
+      }
+    }
+
+    fetchReport()
+  }, [])
+
   const data = {
-    price: '8,500',
-    budget: '24,521',
-    years: ['2020', '2021', '2022', '2023']
+    years: ['۱۴۰۲', '۱۴۰۳', '۱۴۰۴', '۱۴۰۵']
   }
+
+  const displayPrice = reportData?.allPaymentCost 
+    ? reportData.allPaymentCost.toLocaleString() 
+    : '۸,۵۰۰'
+
+  const displayBudget = reportData?.allReserve 
+    ? reportData.allReserve 
+    : '۲۴,۵۲۱'
 
   const revenueOptions = {
     chart: {
@@ -44,7 +64,7 @@ const RevenueReport = ({
       }
     },
     xaxis: {
-      categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+      categories: ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر'],
       labels: {
         style: {
           colors: '#b9b9c3',
@@ -85,22 +105,22 @@ const RevenueReport = ({
 
   const revenueSeries = [
     {
-      name: 'Earning',
+      name: 'درآمد',
       data: [95, 177, 284, 256, 105, 63, 168, 218, 72]
     },
     {
-      name: 'Expense',
+      name: 'هزینه',
       data: [-145, -80, -60, -180, -100, -60, -85, -75, -100]
     }
   ]
 
   const budgetSeries = [
     {
-      name: 'Budget',
+      name: 'بودجه',
       data: [61, 48, 69, 52, 60, 40, 79, 60, 59, 43, 62]
     },
     {
-      name: 'Previous Budget',
+      name: 'بودجه قبلی',
       data: [20, 10, 30, 15, 23, 0, 25, 15, 20, 5, 27]
     }
   ]
@@ -134,17 +154,17 @@ const RevenueReport = ({
       <Row className='mx-0'>
         <Col className='revenue-report-wrapper' md='8' xs='12'>
           <div className='d-sm-flex justify-content-between align-items-center mb-3'>
-            <CardTitle className='mb-50 mb-sm-0'>Revenue Report</CardTitle>
+            <CardTitle className='mb-50 mb-sm-0'>گزارش درآمد</CardTitle>
 
             <div className='d-flex align-items-center'>
               <div className='d-flex align-items-center me-2'>
                 <span className='bullet bullet-primary me-50 cursor-pointer'></span>
-                <span>Earning</span>
+                <span>درآمد</span>
               </div>
 
               <div className='d-flex align-items-center'>
                 <span className='bullet bullet-warning me-50 cursor-pointer'></span>
-                <span>Expense</span>
+                <span>هزینه</span>
               </div>
             </div>
           </div>
@@ -167,7 +187,7 @@ const RevenueReport = ({
               size='sm'
               caret
             >
-              2020
+              ۱۴۰۵
             </DropdownToggle>
 
             <DropdownMenu>
@@ -179,11 +199,11 @@ const RevenueReport = ({
             </DropdownMenu>
           </UncontrolledButtonDropdown>
 
-          <h2 className='mb-25'>${data.price}</h2>
+          <h2 className='mb-25'>{displayPrice} تومان</h2>
 
           <div className='d-flex justify-content-center'>
-            <span className='fw-bolder me-25'>Budget:</span>
-            <span>{data.budget}</span>
+            <span className='fw-bolder me-25'>مجموع رزروها:</span>
+            <span>{displayBudget}</span>
           </div>
 
           <Chart
@@ -194,7 +214,7 @@ const RevenueReport = ({
             series={budgetSeries}
           />
 
-          <Button color='primary'>Increase Budget</Button>
+          <Button color='primary'>افزایش بودجه</Button>
         </Col>
       </Row>
     </Card>

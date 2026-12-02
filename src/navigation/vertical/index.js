@@ -1,4 +1,5 @@
-import {  Home, Globe  ,Book,Airplay  , UserPlus,Users, FilePlus,Calendar ,Edit3,  Layers ,PlusSquare   } from "react-feather";
+import {  Home, Globe  ,Book,Airplay  , UserPlus,Users, FilePlus,Calendar ,Edit3,  Layers ,PlusSquare ,UserCheck 
+  ,BarChart2 ,FolderPlus,GitBranch ,Grid ,Server,PlusCircle ,Cpu ,List  } from "react-feather";
 
 export default [
   {
@@ -21,8 +22,8 @@ export default [
       },
             {
         id: "courses-add",
-        title: "اضافه کردن دوره ",
-        icon: <FilePlus   size={12} />,
+        title: " افزودن دوره ",
+        icon: < FolderPlus  size={12} />,
         navLink: "/courses/add",
       },
     ],
@@ -40,7 +41,7 @@ export default [
       },
             {
         id: "add-courses",
-        title: " اضافه کردن کاربر",
+        title: " افزودن  کاربر",
         icon: <UserPlus size={12} />,
         navLink: "/users/add",
       },
@@ -59,7 +60,7 @@ export default [
       },
             {
         id: "add-news",
-        title: "اضافه کردن اخبار ",
+        title: " افزودن اخبار ",
         icon: <Edit3   size={12} />,
         navLink: "/news/add",
       },
@@ -77,22 +78,22 @@ export default [
         navLink: "/reserve",
       },
 
-    ],
+    ], 
   },
       {
     id: "Building",
     title: "مدیریت ساختمان ها ",
-    icon: <Layers size={20} />,
+    icon: < Server size={20} />,
     children: [
       {
         id: "Building",
         title: "لیست ساختمان ها",
-        icon: <Layers size={12} />,
+        icon: <Server size={12} />,
         navLink: "/building",
       },
             {
         id: "add-building",
-        title: " اضافه کردن ساختمان ",
+        title: " افزودن  ساختمان ",
         icon: <PlusSquare  size={12} />,
         navLink: "/building/add",
       },
@@ -112,10 +113,106 @@ export default [
       },
             {
         id: "AddClassRoom",
-        title: " اضافه کردن کلاس ",
+        title: "  افزودن کلاس ",
         icon: <PlusSquare  size={12} />,
         navLink: "/classRoom/add",
       },
     ],
+  },
+      {
+    id: "CourseAssistanceList",
+    title: "مدیریت دستیار ها ",
+    icon: <UserCheck   size={20} />,
+    children: [
+      {
+        id: "CourseAssistanceList",
+        title: "لیست دستیار ها",
+        icon: <UserCheck   size={12} />,
+        navLink: "/CourseAssistanceList",
+      },
+            {
+        id: "AddCourseAssistance",
+        title: " افزودن  دستیار ",
+        icon: <UserPlus  size={12} />,
+        navLink: "/CourseAssistanceList/add",
+      },
+    ],
+  },
+    {
+    id: "CourseLevel",
+    title: "  مدیریت سطوح دورها ",
+    icon: <BarChart2    size={20} />,
+    children: [
+      {
+        id: "CourseLevel",
+        title: "لیست سطوح",
+        icon: <BarChart2    size={12} />,
+        navLink: "/courseLevel",
+      },
+            {
+        id: "AddcourseLevel",
+        title: " افزودن  سطح ",
+        icon: <FilePlus  size={12} />,
+        navLink: "/courseLevel/add",
+      },
+    ],
+  },
+   {
+    id: "Department",
+    title: "  مدیریت دپارتمان‌ها",
+    icon: <GitBranch     size={20} />,
+    children: [
+      {
+        id: "Department",
+        title: "لیست دپارتمان ها",
+        icon: <GitBranch    size={12} />,
+        navLink: "/Department",
+      },
+            {
+        id: "AddDepartment",
+        title: " افزودن  دپارتمان ",
+        icon: <Grid   size={12} />,
+        navLink: "/Department/add",
+      },
+    ],
+  },
+   {
+    id: "Term",
+    title: "  مدیریت ترم ها",
+    icon: <Layers      size={20} />,
+    children: [
+      {
+        id: "Term",
+        title: "لیست ترم ها",
+        icon: <Layers    size={12} />,
+        navLink: "/Term",
+      },
+            {
+        id: "AddTerm",
+        title: " افزودن  ترم ",
+        icon: <PlusCircle   size={12} />,
+        navLink: "/Term/add",
+      },
+    ],
+  },
+   {
+    id: "Technology",
+    title: "  مدیریت تکنولوژِی ها",
+    icon: <Cpu       size={20} />,
+    children: [
+      {
+        id: "Technology",
+        title: "لیست تکنولوژی ها",
+        icon: <Cpu    size={12} />,
+        navLink: "/Technology",
+      },
+            {
+        id: "AddTechnology",
+        title: " افزودن  تکنولوژی ",
+        icon: <List    size={12} />,
+        navLink: "/Technology/add",
+      },
+    ],
   }
+
 ];

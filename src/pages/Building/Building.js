@@ -78,13 +78,13 @@ const Building = () => {
     },
     {
       name: "عرض ساختمان",
-      minWidth: "240px",
+      minWidth: "220px",
 
       selector: (row) => `${row.latitude}`,
     },
     {
       name: "طول ساختمان",
-      minWidth: "240px",
+      minWidth: "220px",
 
       selector: (row) => `${row.longitude}`,
     },

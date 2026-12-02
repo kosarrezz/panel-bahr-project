@@ -1,11 +1,11 @@
 import HomeStats from "../views/dashboard/HomeStats";
 import { Row, Col } from "reactstrap";
 import RevenueReport from "@src/views/ui-elements/cards/analytics/RevenueReport";
-import CardUserTimeline from "@src/views/ui-elements/cards/advance/CardUserTimeline";
 import CardMeetup from "../views/ui-elements/cards/analytics/CardMeetup";
-import React, { useState, useEffect } from "react";
+import  { useState, useEffect } from "react";
 import { getDashboardReportApi } from "../services/report.service/reportservice";
-
+import CardTransactions from "../views/ui-elements/cards/analytics/CardTransactions";
+import GoalOverview from "../views/ui-elements/cards/analytics/GoalOverview"
 const Home = () => {
   const [reportData, setReportData] = useState(null);
 
@@ -32,6 +32,13 @@ const Home = () => {
 
         <Col lg="4" md="12">
           <CardMeetup />
+        </Col>
+         <Col lg="6" md="12">
+          <CardTransactions />
+        </Col>
+
+           <Col lg="6" md="12">
+          <GoalOverview />
         </Col>
       </Row>
     </div>
