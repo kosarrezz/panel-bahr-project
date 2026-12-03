@@ -29,12 +29,11 @@ const Building = () => {
   const fetchBuilding = async () => {
     setIsLoading(true);
     setHasError(false);
-    //ارسالیapi
     try {
       const data = await getBuildingListApi();
 
       if (data?.success === false) {
-        throw new Error(data.message || "دریافت دوره ها انجام نشد");
+        throw new Error(data.message || "دریافت ساختمان ها انجام نشد");
       }
 
       setBuilding(Array.isArray(data) ? data : []);
@@ -42,24 +41,20 @@ const Building = () => {
       setHasError(true);
 
       const errorMessage =
-        error?.response?.data?.message || "خطا در دریافت دوره ها";
+        error?.response?.data?.message || "خطا در دریافت ساختمان ها";
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
   };
-  //سرح
   useEffect(() => {
     fetchBuilding();
   }, []);
 
-  //جزییات دوره
   const handleOpenDetail = (building) => {
     setBuildingDetail(building);
     setIsOpenDetail(true);
   };
-
-  //محتوای توی جدولل
 
   const columns = [
     {
@@ -122,7 +117,6 @@ const Building = () => {
         </div>
       ),
     },
-    //استایل های شخصی
   ];
   const customStyles = {
     table: {
@@ -166,12 +160,11 @@ const Building = () => {
       },
     },
     noData: {
-  style: {
-    backgroundColor: "transparent",
-    color: "#b4b7bd", 
-  },
-},
-
+      style: {
+        backgroundColor: "transparent",
+        color: "#b4b7bd",
+      },
+    },
   };
   const filteredBuildings = Building.filter((item) =>
     item?.buildingName?.toLowerCase().includes(searchTerm.toLowerCase().trim()),
@@ -197,7 +190,7 @@ const Building = () => {
             <input
               type="text"
               className="form-control border-0 bg-transparent shadow-none text-body"
-              placeholder="جستجو دوره..."
+              placeholder="جستجو ساختمان..."
               value={searchTerm}
               onChange={(e) => setsearchTerm(e.target.value)}
             />
@@ -231,13 +224,13 @@ const Building = () => {
                 style={{ minHeight: "300px" }}
               >
                 <Spinner color="primary" />
-                <span className="ms-1">در حال بارگذاری دوره‌ها...</span>
+                <span className="ms-1">در حال بارگذاری ساختمان...</span>
               </div>
             }
             noDataComponent={
               hasError ? (
                 <div className="p-3 text-center">
-                  <div className="mb-2">دریافت دوره‌ها با خطا مواجه شد.</div>
+                  <div className="mb-2">دریافت ساختمان با خطا مواجه شد.</div>
 
                   <button
                     type="button"
@@ -248,7 +241,7 @@ const Building = () => {
                   </button>
                 </div>
               ) : (
-                <div className="p-3">دوره‌ای یافت نشد</div>
+                <div className="p-3">ساختمان یافت نشد</div>
               )
             }
           />

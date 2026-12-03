@@ -7,7 +7,7 @@ import {
   ModalBody,
   ModalFooter,
   Spinner,
-  Button 
+  Button,
 } from "reactstrap";
 import DataTable from "react-data-table-component";
 import { useState, useEffect } from "react";
@@ -61,7 +61,6 @@ const Courses = () => {
   const fetchCourses = async () => {
     setIsLoading(true);
     setHasError(false);
-    //ارسالیapi
     try {
       const data = await getCourseListApi({
         PageNumber: currentPage,
@@ -86,7 +85,6 @@ const Courses = () => {
       setIsLoading(false);
     }
   };
-  //سرح
   useEffect(() => {
     fetchCourses();
   }, [currentPage, rowsPerPage, debouncedSearchTerm]);
@@ -98,7 +96,6 @@ const Courses = () => {
 
     return () => clearTimeout(timer);
   }, [searchTerm]);
-  //اکنیو و دی اکتیو کردن دوره ها
   const handleToggleCourseStatus = async (newStatus, courseId) => {
     try {
       const res = await activeAndDeactiveCourseApi(newStatus, courseId);
@@ -115,18 +112,15 @@ const Courses = () => {
       toast.error(serverMessage || "خطا در برقراری ارتباط با سرور");
     }
   };
-  //کارت های بالا
   useEffect(() => {
     const fetchReport = async () => {
       try {
         const res = await getDashboardReportApi();
         setDashboardReport(res);
-      } catch (err) {
-      }
+      } catch (err) {}
     };
     fetchReport();
   }, []);
-  //جزییات دوره
   const handleOpenDetail = async (courseId) => {
     try {
       const res = await getCourseDetailsApi(courseId);
@@ -140,8 +134,6 @@ const Courses = () => {
       );
     }
   };
-
-  //محتوای توی جدولل
 
   const columns = [
     {
@@ -193,7 +185,7 @@ const Courses = () => {
             role="button"
             className="cursor-pointer text-secondary"
             onClick={() => {
-            navigate(`/courses/detail/${row.courseId}`)
+              navigate(`/courses/detail/${row.courseId}`);
             }}
             title="مشاهده جزئیات"
           >
@@ -229,7 +221,6 @@ const Courses = () => {
         </div>
       ),
     },
-    //استایل های شخصی
   ];
   const customStyles = {
     table: {
@@ -273,12 +264,11 @@ const Courses = () => {
       },
     },
     noData: {
-  style: {
-    backgroundColor: "transparent",
-    color: "#b4b7bd", 
-  },
-},
-
+      style: {
+        backgroundColor: "transparent",
+        color: "#b4b7bd",
+      },
+    },
   };
 
   return (
@@ -365,117 +355,6 @@ const Courses = () => {
               )
             }
           />
-         <Modal
-  isOpen={isOpenDetail}
-  toggle={() => setIsOpenDetail(!isOpenDetail)}
-  className="modal-dialog-centered modal-lg"
->
-  <ModalHeader
-    toggle={() => setIsOpenDetail(!isOpenDetail)}
-    className="bg-primary text-white"
-  >
-    جزئیات دوره: {courseDetail?.title || "در حال بارگذاری..."}
-  </ModalHeader>
-
-  <ModalBody className="p-3">
-    {courseDetail ? (
-      <div className="row g-2">
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">نام مدرس:</span>
-            <span className="fw-bolder text-dark">
-              {courseDetail.teacherName || "ثبت نشده"}
-            </span>
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">وضعیت دوره:</span>
-            <Badge color="light-primary" pill className="px-2 py-1">
-              {courseDetail.statusName ||
-                courseDetail.courseStatusName ||
-                "نامشخص"}
-            </Badge>
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">ظرفیت کل:</span>
-            <span className="fw-bolder text-dark">
-              {courseDetail.capacity ? `${courseDetail.capacity} نفر` : "نامشخص"}
-            </span>
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">تعداد دانشجویان:</span>
-            <span className="fw-bolder text-dark">
-              {courseDetail.studentCount || 0} نفر
-            </span>
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">قیمت دوره:</span>
-            <span className="fw-bolder text-success">
-              {courseDetail.cost
-                ? `${courseDetail.cost.toLocaleString("fa-IR")} تومان`
-                : "رایگان"}
-            </span>
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">امتیاز دوره:</span>
-            <span className="fw-bolder text-warning">
-              {courseDetail.courseRate || 0} از 5 ⭐
-            </span>
-          </div>
-        </div>
-
-        {courseDetail.describe && (
-          <div className="col-12 mt-2">
-            <div className="p-3 rounded border bg-light">
-              <span className="fw-bold d-block mb-1 text-dark small">
-                توضیحات کامل دوره:
-              </span>
-              <div
-                className="text-muted small lh-base"
-                style={{ maxHeight: "160px", overflowY: "auto" }}
-              >
-                {renderDescription(courseDetail.describe)}
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    ) : (
-      <div className="text-center py-4 text-muted">
-        در حال دریافت اطلاعات...
-      </div>
-    )}
-  </ModalBody>
-
-  <ModalFooter className="d-flex justify-content-between">
-
-    <Button
-      color="primary"
-      size="sm"
-      onClick={() => {
-        setIsOpenDetail(false)
-        navigate(`/courses/edit/${courseDetail?.courseId || courseDetail?.id}`)
-      }}
-    >
-      ویرایش دوره
-    </Button>
-  </ModalFooter>
-</Modal>
-
         </CardBody>
       </Card>
     </>

@@ -116,11 +116,11 @@ const EditBuilding = () => {
             </div>
 
             <div className="mb-1">
-              <label htmlFor="floor">طبقه برگزاری دوره</label>
+              <label htmlFor="floor">طبقه ساختمان</label>
               <Controller
                 name="floor"
                 control={control}
-                rules={{ required: " طبقه برگزاری دوره الزامی است" }}
+                rules={{ required: " طبقه  ساختمان الزامی است" }}
                 render={({ field }) => (
                   <>
                     <input
@@ -151,7 +151,7 @@ const EditBuilding = () => {
                   <>
                     <input
                       {...field}
-                      id="text"
+                      id="latitude"
                       className={`form-control ${
                         errors.latitude ? "is-invalid" : ""
                       }`}
@@ -167,7 +167,7 @@ const EditBuilding = () => {
             </div>
 
             <div className="mb-1">
-              <label htmlFor="longitude">طول ساخنمان </label>
+              <label htmlFor="longitude">طول ساختمان </label>
               <Controller
                 name="longitude"
                 control={control}
@@ -196,8 +196,6 @@ const EditBuilding = () => {
                 name="active"
                 control={control}
                 render={({ field }) => {
-         
-
                   return (
                     <>
                       <div className="form-check">

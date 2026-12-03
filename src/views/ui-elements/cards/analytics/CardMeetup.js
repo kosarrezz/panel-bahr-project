@@ -18,7 +18,6 @@ const CardMeetup = () => {
           setClassroom(data[0]) 
         }
       } catch (error) {
-        console.error("خطا در دریافت کلاس‌ها", error)
       } finally {
         setLoading(false)
       }

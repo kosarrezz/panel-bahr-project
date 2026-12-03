@@ -66,7 +66,6 @@ const Term = () => {
     setIsOpenDetail(true);
   };
 
-
   const columns = [
     {
       name: "شناسه",
@@ -82,7 +81,7 @@ const Term = () => {
     },
     {
       name: "تاریخ شروع ",
-      selector: (row) =>  row.startDate || "ثبت نشده",
+      selector: (row) => row.startDate || "ثبت نشده",
       sortable: true,
       minWidth: "200px",
     },
@@ -92,21 +91,21 @@ const Term = () => {
       sortable: true,
       width: "220px",
     },
-  {
-  name: "وضعیت",
-  sortable: true,
-  width: "140px",
-  cell: (row) =>
-    row.expire ? (
-      <Badge color="light-danger" pill>
-        منقضی شده
-      </Badge>
-    ) : (
-      <Badge color="light-success" pill>
-        فعال
-      </Badge>
-    ),
-},
+    {
+      name: "وضعیت",
+      sortable: true,
+      width: "140px",
+      cell: (row) =>
+        row.expire ? (
+          <Badge color="light-danger" pill>
+            منقضی شده
+          </Badge>
+        ) : (
+          <Badge color="light-success" pill>
+            فعال
+          </Badge>
+        ),
+    },
 
     {
       name: "عملیات",
@@ -214,7 +213,7 @@ const Term = () => {
           onClick={() => navigate("/Term/add")}
         >
           {" "}
-          + Add Departments
+          + Add Term
         </button>
       </div>
 
@@ -256,89 +255,96 @@ const Term = () => {
               )
             }
           />
-         <Modal
-  isOpen={isOpenDetail}
-  toggle={() => setIsOpenDetail(!isOpenDetail)}
-  className="modal-dialog-centered modal-lg"
->
-  <ModalHeader
-    toggle={() => setIsOpenDetail(!isOpenDetail)}
-    className="bg-primary text-white"
-  >
-    جزئیات ترم: {selectedTerm?.termName || "بدون نام"}
-  </ModalHeader>
-
-  <ModalBody className="p-3">
-    {selectedTerm && (
-      <div className="row g-2">
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">شناسه ترم:</span>
-            <span className="fw-bolder text-dark">{selectedTerm.id}</span>
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">نام ترم:</span>
-            <span className="fw-bolder text-dark">
-              {selectedTerm.termName || "ثبت نشده"}
-            </span>
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">تاریخ شروع:</span>
-            <span className="fw-bolder text-dark" dir="ltr">
-              {selectedTerm.startDate
-                ? new Date(selectedTerm.startDate).toLocaleDateString("fa-IR")
-                : "ثبت نشده"}
-            </span>
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">تاریخ پایان:</span>
-            <span className="fw-bolder text-dark" dir="ltr">
-              {selectedTerm.endDate
-                ? new Date(selectedTerm.endDate).toLocaleDateString("fa-IR")
-                : "ثبت نشده"}
-            </span>
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">وضعیت دوره:</span>
-            <Badge
-              color={selectedTerm.expire ? "light-danger" : "light-success"}
-              pill
-              className="px-2 py-1"
+          <Modal
+            isOpen={isOpenDetail}
+            toggle={() => setIsOpenDetail(!isOpenDetail)}
+            className="modal-dialog-centered modal-lg"
+          >
+            <ModalHeader
+              toggle={() => setIsOpenDetail(!isOpenDetail)}
+              className="bg-primary text-white"
             >
-              {selectedTerm.expire ? "منقضی شده" : "فعال"}
-            </Badge>
-          </div>
-        </div>
-      </div>
-    )}
-  </ModalBody>
+              جزئیات ترم: {selectedTerm?.termName || "بدون نام"}
+            </ModalHeader>
 
-  <ModalFooter className="d-flex justify-content-between">
-    <Button
-      color="primary"
-      size="sm"
-      onClick={() => {
-        setIsOpenDetail(false);
-        navigate(`/Term/edit/${selectedTerm?.id}`);
-      }}
-    >
-      ویرایش ترم
-    </Button>
-  </ModalFooter>
-</Modal>
+            <ModalBody className="p-3">
+              {selectedTerm && (
+                <div className="row g-2">
+                  <div className="col-md-6">
+                    <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                      <span className="text-muted small">شناسه ترم:</span>
+                      <span className="fw-bolder text-dark">
+                        {selectedTerm.id}
+                      </span>
+                    </div>
+                  </div>
 
+                  <div className="col-md-6">
+                    <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                      <span className="text-muted small">نام ترم:</span>
+                      <span className="fw-bolder text-dark">
+                        {selectedTerm.termName || "ثبت نشده"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="col-md-6">
+                    <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                      <span className="text-muted small">تاریخ شروع:</span>
+                      <span className="fw-bolder text-dark" dir="ltr">
+                        {selectedTerm.startDate
+                          ? new Date(selectedTerm.startDate).toLocaleDateString(
+                              "fa-IR",
+                            )
+                          : "ثبت نشده"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="col-md-6">
+                    <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                      <span className="text-muted small">تاریخ پایان:</span>
+                      <span className="fw-bolder text-dark" dir="ltr">
+                        {selectedTerm.endDate
+                          ? new Date(selectedTerm.endDate).toLocaleDateString(
+                              "fa-IR",
+                            )
+                          : "ثبت نشده"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="col-md-6">
+                    <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                      <span className="text-muted small">وضعیت دوره:</span>
+                      <Badge
+                        color={
+                          selectedTerm.expire ? "light-danger" : "light-success"
+                        }
+                        pill
+                        className="px-2 py-1"
+                      >
+                        {selectedTerm.expire ? "منقضی شده" : "فعال"}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </ModalBody>
+
+            <ModalFooter className="d-flex justify-content-between">
+              <Button
+                color="primary"
+                size="sm"
+                onClick={() => {
+                  setIsOpenDetail(false);
+                  navigate(`/Term/edit/${selectedTerm?.id}`);
+                }}
+              >
+                ویرایش ترم
+              </Button>
+            </ModalFooter>
+          </Modal>
         </CardBody>
       </Card>
     </>

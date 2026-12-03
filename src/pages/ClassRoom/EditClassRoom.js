@@ -3,13 +3,16 @@ import { Spinner, Card, CardBody } from "reactstrap";
 import { useForm, Controller } from "react-hook-form";
 import { useEffect, useState } from "react";
 import {
- updateClassRoomApi,  getClassRoomByIdApi,
+  updateClassRoomApi,
+  getClassRoomByIdApi,
 } from "../../services/classRoomService/classRoomService";
 import toast from "react-hot-toast";
+import { getBuildingListApi } from "../../services/buildingService/buildingService";
 
 const EditClassRoom = () => {
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
+  const [buildingList, setBuildingList] = useState([]);
   const navigate = useNavigate();
 
   const {
@@ -18,47 +21,55 @@ const EditClassRoom = () => {
     reset,
     formState: { errors },
   } = useForm({
-   defaultValues: {
-  classRoomName: "",
-  capacity: "",
-  buildingId: "",
-},
-
+    defaultValues: {
+      classRoomName: "",
+      capacity: "",
+      buildingId: "",
+    },
   });
 
   useEffect(() => {
-    const fetchId = async () => {
+    const fetchData = async () => {
       try {
-        const res = await getClassRoomByIdApi(id);
+        const [classRes, buildingsRes] = await Promise.all([
+          getClassRoomByIdApi(id),
+          getBuildingListApi(),
+        ]);
+
+        setBuildingList(Array.isArray(buildingsRes) ? buildingsRes : []);
+
         reset({
-  classRoomName: res.classRoomName ?? "",
-  capacity: res.capacity ?? "",
-  buildingId: res.buildingId ?? "",
-});
+          classRoomName: classRes?.classRoomName ?? "",
+          capacity: classRes?.capacity ?? "",
+          buildingId: classRes?.buildingId ?? "",
+        });
       } catch (error) {
+        toast.error(
+          error?.response?.data?.message || "خطا در دریافت اطلاعات کلاس",
+        );
       } finally {
         setLoading(false);
       }
     };
-    fetchId();
+
+    fetchData();
   }, [id, reset]);
 
   const onSubmit = async (data) => {
     try {
-const classRoomData = {
-  id,
-  classRoomName: data.classRoomName,
-  capacity: Number(data.capacity),
-  buildingId: data.buildingId
-};
+      const classRoomData = {
+        id,
+        classRoomName: data.classRoomName,
+        capacity: Number(data.capacity),
+        buildingId: data.buildingId,
+      };
 
-await updateClassRoomApi(classRoomData);
-
+      await updateClassRoomApi(classRoomData);
 
       toast.success("ویرایش کلاس با موفقیت انجام شد");
       navigate("/classRoom");
     } catch (error) {
-      toast.error(error.response?.data?.message || "خطا در ویرایش کلاس");
+      toast.error(error?.response?.data?.message || "خطا در ویرایش کلاس");
     }
   };
 
@@ -82,21 +93,27 @@ await updateClassRoomApi(classRoomData);
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="mb-1">
-              <label htmlFor="buildingId">انتخاب کلاس</label>
+              <label htmlFor="buildingId">انتخاب ساختمان</label>
               <Controller
                 name="buildingId"
                 control={control}
-                rules={{ required: "انتخاب کلاس الزامی است" }}
+                rules={{ required: "انتخاب ساختمان الزامی است" }}
                 render={({ field }) => (
                   <>
-                    <input
+                    <select
                       {...field}
                       id="buildingId"
-                      type="text"
-                      className={`form-control ${
+                      className={`form-select ${
                         errors.buildingId ? "is-invalid" : ""
                       }`}
-                    />
+                    >
+                      <option value="">انتخاب ساختمان...</option>
+                      {buildingList.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.buildingName}
+                        </option>
+                      ))}
+                    </select>
                     {errors.buildingId && (
                       <small className="text-danger">
                         {errors.buildingId.message}
@@ -107,19 +124,17 @@ await updateClassRoomApi(classRoomData);
               />
             </div>
 
-          
-
             <div className="mb-1">
               <label htmlFor="classRoomName"> نام کلاس </label>
               <Controller
                 name="classRoomName"
                 control={control}
-                rules={{ required: "نام کلاس   الزامی است" }}
+                rules={{ required: "نام کلاس الزامی است" }}
                 render={({ field }) => (
                   <>
                     <input
                       {...field}
-                      id="text"
+                      id="classRoomName"
                       className={`form-control ${
                         errors.classRoomName ? "is-invalid" : ""
                       }`}
@@ -135,11 +150,11 @@ await updateClassRoomApi(classRoomData);
             </div>
 
             <div className="mb-1">
-              <label htmlFor="capacity">ظرفیت  </label>
+              <label htmlFor="capacity">ظرفیت </label>
               <Controller
                 name="capacity"
                 control={control}
-                rules={{ required: "ظرفیت کلاس  الزامی است" }}
+                rules={{ required: "ظرفیت کلاس الزامی است" }}
                 render={({ field }) => (
                   <>
                     <input
@@ -157,53 +172,6 @@ await updateClassRoomApi(classRoomData);
                     )}
                   </>
                 )}
-              />
-            </div>
-            <div className="my-2">
-              <Controller
-                name="active"
-                control={control}
-                render={({ field }) => {
-         
-
-                  return (
-                    <>
-                      <div className="form-check">
-                        <input
-                          type="radio"
-                          id="building-active"
-                          name={field.name}
-                          className="form-check-input"
-                          checked={field.value === true}
-                          onChange={() => field.onChange(true)}
-                        />
-                        <label
-                          htmlFor="building-active"
-                          className="form-check-label"
-                        >
-                          فعال
-                        </label>
-                      </div>
-
-                      <div className="form-check">
-                        <input
-                          type="radio"
-                          id="building-inactive"
-                          name={field.name}
-                          className="form-check-input"
-                          checked={field.value === false}
-                          onChange={() => field.onChange(false)}
-                        />
-                        <label
-                          htmlFor="building-inactive"
-                          className="form-check-label"
-                        >
-                          غیرفعال
-                        </label>
-                      </div>
-                    </>
-                  );
-                }}
               />
             </div>
 

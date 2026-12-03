@@ -21,7 +21,7 @@ import { useNavigate } from "react-router-dom";
 const defaultValues = {
   classRoomName: "",
   capacity: "",
-  buildingId: ""
+  buildingId: "",
 };
 
 const AddClassRoom = () => {
@@ -32,7 +32,7 @@ const AddClassRoom = () => {
     const fetchBuildings = async () => {
       try {
         const response = await getBuildingListApi();
-        setBuildingList(response?.data || response || []);
+        setBuildingList(response || []);
       } catch (error) {
         toast.error("خطا در بارگذاری لیست ساختمان‌ها");
       }
@@ -54,7 +54,7 @@ const AddClassRoom = () => {
     const classRoomData = {
       classRoomName: data.classRoomName,
       capacity: Number(data.capacity),
-      buildingId: data.buildingId
+      buildingId: data.buildingId,
     };
 
     try {
@@ -63,9 +63,7 @@ const AddClassRoom = () => {
       reset();
       navigate("/classroom");
     } catch (error) {
-      toast.error(
-        error?.response?.data?.message || "خطا در ثبت کلاس جدید"
-      );
+      toast.error(error?.response?.data?.message || "خطا در ثبت کلاس جدید");
     }
   };
 

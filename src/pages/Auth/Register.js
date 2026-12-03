@@ -1,14 +1,12 @@
 // ** React Imports
-import { Link,useNavigate } from "react-router-dom";
-import { useForm, Controller } from 'react-hook-form'
+import { Link, useNavigate } from "react-router-dom";
+import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
 // ** Custom Hooks
 import { useSkin } from "@hooks/useSkin";
 
 // ** Icons Imports
 import { Facebook, Twitter, Mail, GitHub, Phone } from "react-feather";
-
-
 
 // ** Reactstrap Imports
 import {
@@ -20,7 +18,7 @@ import {
   Label,
   Input,
   Button,
-  FormFeedback
+  FormFeedback,
 } from "reactstrap";
 
 // ** Illustrations Imports
@@ -29,61 +27,62 @@ import illustrationsDark from "@src/assets/images/pages/register-v2-dark.svg";
 
 // ** Styles
 import "@styles/react/pages/page-authentication.scss";
-import { registerAPI,verifyMessageAPI,sendVerifyMessageAPI } from "../../services/authService/authService";
+import {
+  registerAPI,
+  verifyMessageAPI,
+  sendVerifyMessageAPI,
+} from "../../services/authService/authService";
 import toast from "react-hot-toast";
-
-
 
 const Register = () => {
   // ** Hooks
   const { skin } = useSkin();
 
   const navigate = useNavigate();
-  const [serverError , setServerError] = useState('')
-const [step,setStep] = useState(1);
-const [userEmail, setUserEmail] = useState('');
+  const [serverError, setServerError] = useState("");
+  const [step, setStep] = useState(1);
+  const [userEmail, setUserEmail] = useState("");
 
-  const{
+  const {
     control,
     handleSubmit,
-    formState:{errors},
-  }=useForm({
-     defaultValues: {
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
       phoneNumber: "",
       email: "",
       password: "",
-       verifyCode: "",
+      verifyCode: "",
     },
-  })
-const onSubmit = async (data) => {
-  setServerError('');
+  });
+  const onSubmit = async (data) => {
+    setServerError("");
 
-  try{
-    if(step === 1){
-      const res = await sendVerifyMessageAPI(data.email);
-      toast.success(res?.message || 'کد تایید به ایمیل شما ارسال شد');
-      setUserEmail(data.email);
-      setStep(2);
-    }else if (step === 2){
-      
-      const res = await verifyMessageAPI(userEmail , data.verifyCode);
-            toast.success(res?.message || 'کد تایید شد');
-  setStep(3);
-    } else if (step === 3){
-      const res = await registerAPI({
-        gmail: userEmail,
-        password:data.password,
-        phoneNumber: data.phoneNumber
-      });
-                  toast.success(res?.message || 'ثبت نام با موفقیت انجام شد  ');
-                  navigate('/login');
-    }
-  }catch (error){
-   const errMsg = error.response?.data?.message || "خطایی در ثبت‌نام رخ داد";
+    try {
+      if (step === 1) {
+        const res = await sendVerifyMessageAPI(data.email);
+        toast.success(res?.message || "کد تایید به ایمیل شما ارسال شد");
+        setUserEmail(data.email);
+        setStep(2);
+      } else if (step === 2) {
+        const res = await verifyMessageAPI(userEmail, data.verifyCode);
+        toast.success(res?.message || "کد تایید شد");
+        setStep(3);
+      } else if (step === 3) {
+        const res = await registerAPI({
+          gmail: userEmail,
+          password: data.password,
+          phoneNumber: data.phoneNumber,
+        });
+        toast.success(res?.message || "ثبت نام با موفقیت انجام شد  ");
+        navigate("/login");
+      }
+    } catch (error) {
+      const errMsg = error.response?.data?.message || "خطایی در ثبت‌نام رخ داد";
       setServerError(errMsg);
-    toast.error(errMsg); 
-  }
-};
+      toast.error(errMsg);
+    }
+  };
 
   const source = skin === "dark" ? illustrationsDark : illustrationsLight;
 
@@ -171,79 +170,77 @@ const onSubmit = async (data) => {
         >
           <Col className="px-xl-2 mx-auto" xs="12" sm="8" md="6" lg="12">
             <CardTitle tag="h2" className="fw-bold mb-1">
-              Adventure starts here 🚀
+              ماجراجویی از اینجا آغاز می‌شود 🚀
             </CardTitle>
             <CardText className="mb-2">
-              Make your app management easy and fun!
+              مدیریت اپلیکیشن‌تان را آسان و لذت‌بخش کنید!
             </CardText>
             <Form
               className="auth-register-form mt-2"
-               onSubmit={handleSubmit(onSubmit)}                            >
+              onSubmit={handleSubmit(onSubmit)}
+            >
+              <div className="mb-1">
+                <Label className="form-label" for="register-email">
+                  ایمیل
+                </Label>
 
-
-                  <div className="mb-1">
-                    <Label className="form-label" for="register-email">
-                      Email
-                    </Label>
-                    
-                    <Controller
-                      control={control}
-                      name="email"
-                      rules={{
-                        required: "ایمیل الزامی است",
-                        pattern: {
-                          value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                          message: "فرمت ایمیل نامعتبر است"
-                        }
-                      }}
-                      render={({ field }) => (
-                        <Input
-                          type="email"
-                          disabled={step > 1} 
-                          id="register-email"
-                          placeholder="john@example.com"
-                          invalid={errors.email ? true : false}
-                          {...field}
-                        />
-                      )}
+                <Controller
+                  control={control}
+                  name="email"
+                  rules={{
+                    required: "ایمیل الزامی است",
+                    pattern: {
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: "فرمت ایمیل نامعتبر است",
+                    },
+                  }}
+                  render={({ field }) => (
+                    <Input
+                      type="email"
+                      disabled={step > 1}
+                      id="register-email"
+                      placeholder="john@example.com"
+                      invalid={errors.email ? true : false}
+                      {...field}
                     />
+                  )}
+                />
 
-                    {errors.email && (
-                      <span className="text-danger">{errors.email.message}</span>
-                    )}
-                  </div>
-                    {step === 2 &&(
-                      <div className="mb-1">
-                        <Label className="form-label" for="verifycode">
-                          کد تایید
-                        </Label>
-                      <Controller
-                        id="verifyCode"
-                        name="verifyCode"
-                       control={control}
-                       rules={{required :'کد تایید الزامی است'}}
-                       render={({field}) => (
-                        <Input
+                {errors.email && (
+                  <span className="text-danger">{errors.email.message}</span>
+                )}
+              </div>
+              {step === 2 && (
+                <div className="mb-1">
+                  <Label className="form-label" for="verifycode">
+                    کد تایید
+                  </Label>
+                  <Controller
+                    id="verifyCode"
+                    name="verifyCode"
+                    control={control}
+                    rules={{ required: "کد تایید الزامی است" }}
+                    render={({ field }) => (
+                      <Input
                         {...field}
                         placeholder="123456"
                         invalid={!!errors.verifyCode}
-                         autoFocus
-
-                        />
-                       )}
-                          />
-                          {errors.verifyCode && <FormFeedback>{errors.verifyCode.message}</FormFeedback>}
-                      </div>
+                        autoFocus
+                      />
                     )}
-
-
+                  />
+                  {errors.verifyCode && (
+                    <FormFeedback>{errors.verifyCode.message}</FormFeedback>
+                  )}
+                </div>
+              )}
 
               {step === 3 && (
-                     <div className="mb-1">
+                <div className="mb-1">
                   <Label className="form-label" for="register-username">
                     phoneNumber
                   </Label>
-                  
+
                   <Controller
                     control={control}
                     name="phoneNumber"
@@ -260,37 +257,44 @@ const onSubmit = async (data) => {
                     )}
                   />
 
-                  {errors.phoneNumber  && (
-                    <span className="text-danger">{errors.phoneNumber.message}</span>
+                  {errors.phoneNumber && (
+                    <span className="text-danger">
+                      {errors.phoneNumber.message}
+                    </span>
                   )}
                 </div>
-                    )}
-                    {step === 3 && (
-                    <div className="mb-1">
-                      <Label className="form-label" for="login-password">Password</Label>
-                      <Controller
-                        name="password"
-                        control={control}
-                          rules={{
-                            required: "رمز عبور را وارد کنید",
-                            minLength: {
-                              value: 6,
-                              message: "رمز عبور باید حداقل ۶ کاراکتر باشد"
-                            }
-                          }}
-                        render={({ field }) => (
-                          <Input
-                            {...field}
-                            type="password"
-                            id="login-password"
-                            invalid={!!errors.password}
-                          />
-                        )}
+              )}
+              {step === 3 && (
+                <div className="mb-1">
+                  <Label className="form-label" for="login-password">
+                    Password
+                  </Label>
+                  <Controller
+                    name="password"
+                    control={control}
+                    rules={{
+                      required: "رمز عبور را وارد کنید",
+                      minLength: {
+                        value: 6,
+                        message: "رمز عبور باید حداقل ۶ کاراکتر باشد",
+                      },
+                    }}
+                    render={({ field }) => (
+                      <Input
+                        {...field}
+                        type="password"
+                        id="login-password"
+                        invalid={!!errors.password}
                       />
-                      {errors.password && <span className="text-danger">{errors.password.message}</span>}
-                    </div>
-                                      )}
-
+                    )}
+                  />
+                  {errors.password && (
+                    <span className="text-danger">
+                      {errors.password.message}
+                    </span>
+                  )}
+                </div>
+              )}
 
               <div className="form-check mb-1">
                 <Input type="checkbox" id="terms" />
@@ -311,10 +315,10 @@ const onSubmit = async (data) => {
                 </div>
               )}
 
-                <Button color="primary" block type="submit">            
-                    {step === 1 && 'ارسال کد تایید'}
-                      {step === 2 && 'تایید کد'}
-                      {step === 3 && 'تکمیل و ساخت حساب'}
+              <Button color="primary" block type="submit">
+                {step === 1 && "ارسال کد تایید"}
+                {step === 2 && "تایید کد"}
+                {step === 3 && "تکمیل و ساخت حساب"}
               </Button>
             </Form>
             <p className="text-center mt-2">

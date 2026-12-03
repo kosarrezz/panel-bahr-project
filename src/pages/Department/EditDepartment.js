@@ -154,17 +154,17 @@ const EditDepartment = () => {
               <Col md="6">
                 <FormGroup className="mb-2">
                   <Label for="managerId" className="fw-semibold">
-                    شناسه ساختمان
+                    شناسه مدیر
                   </Label>
                   <Controller
                     name="managerId"
                     control={control}
-                    rules={{ required: "شناسه ساختمان الزامی است" }}
+                    rules={{ required: "شناسه مدیر الزامی است" }}
                     render={({ field }) => (
                       <Input
                         {...field}
                         id="managerId"
-                        placeholder="شناسه ساختمان را وارد کنید"
+                        placeholder="شناسه مدیر را وارد کنید"
                         invalid={Boolean(errors.managerId)}
                       />
                     )}

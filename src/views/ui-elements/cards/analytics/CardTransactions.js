@@ -13,7 +13,6 @@ const CardTransactions = () => {
         const response = await getDashboardReportApi()
         setReportData(response)
       } catch (error) {
-        console.error('Error fetching dashboard report:', error)
       }
     }
     fetchReport()

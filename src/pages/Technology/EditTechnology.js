@@ -32,32 +32,31 @@ const EditTechnology = () => {
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
-        id,
-  "techName": "",
-  "parentId": "",
-  "describe": "",
-  "iconAddress": "",
+      id,
+      techName: "",
+      parentId: "",
+      describe: "",
+      iconAddress: "",
     },
   });
-
 
   useEffect(() => {
     const fetchTerm = async () => {
       try {
         const res = await getTechnologies();
-    const list = Array.isArray(res) ? res : (res?.data || []);
+        const list = Array.isArray(res) ? res : res?.data || [];
 
-const currentTechnology = list.find(item => String(item.id) === String(id)); 
+        const currentTechnology = list.find(
+          (item) => String(item.id) === String(id),
+        );
 
-   if (currentTechnology) {
-
-               reset({
+        if (currentTechnology) {
+          reset({
             techName: currentTechnology.techName || "",
             parentId: currentTechnology.parentId || "",
             describe: currentTechnology.describe || "",
             iconAddress: currentTechnology.iconAddress || "",
           });
-   
         } else {
           toast.error("تکنولوژی مورد نظر یافت نشد");
           navigate("/Technology");
@@ -72,8 +71,7 @@ const currentTechnology = list.find(item => String(item.id) === String(id));
     fetchTerm();
   }, [id, reset, navigate]);
 
-
-   const onSubmit = async (data) => {
+  const onSubmit = async (data) => {
     const payload = {
       id: Number(id),
       techName: data.techName,
@@ -116,7 +114,6 @@ const currentTechnology = list.find(item => String(item.id) === String(id));
 
           <Form onSubmit={handleSubmit(onSubmit)}>
             <Row>
-
               <Col md="6">
                 <FormGroup className="mb-2">
                   <Label for="techName" className="fw-semibold">
@@ -143,10 +140,10 @@ const currentTechnology = list.find(item => String(item.id) === String(id));
                 </FormGroup>
               </Col>
 
-                            <Col md="6">
+              <Col md="6">
                 <FormGroup className="mb-2">
                   <Label for="iconAddress" className="fw-semibold">
-                             لینک / آدرس آیکون
+                    لینک / آدرس آیکون
                   </Label>
                   <Controller
                     name="iconAddress"
@@ -168,32 +165,27 @@ const currentTechnology = list.find(item => String(item.id) === String(id));
                   )}
                 </FormGroup>
               </Col>
-            
 
-
-<Col md="12">
-    <FormGroup className="mb-2">
-      <Label for="describe" className="fw-semibold">
-        توضیحات تکنولوژی
-      </Label>
-      <Controller
-        name="describe"
-        control={control}
-        render={({ field }) => (
-          <Input
-            {...field}
-            type="textarea"
-            rows="4"
-            id="describe"
-            placeholder="توضیحات مربوط به این تکنولوژی را وارد کنید..."
-          />
-        )}
-      />
-    </FormGroup>
-  </Col>
-
-
-            
+              <Col md="12">
+                <FormGroup className="mb-2">
+                  <Label for="describe" className="fw-semibold">
+                    توضیحات تکنولوژی
+                  </Label>
+                  <Controller
+                    name="describe"
+                    control={control}
+                    render={({ field }) => (
+                      <Input
+                        {...field}
+                        type="textarea"
+                        rows="4"
+                        id="describe"
+                        placeholder="توضیحات مربوط به این تکنولوژی را وارد کنید..."
+                      />
+                    )}
+                  />
+                </FormGroup>
+              </Col>
             </Row>
 
             <div className="d-flex flex-wrap justify-content-end gap-1 mt-2 pt-2 border-top">
@@ -201,7 +193,7 @@ const currentTechnology = list.find(item => String(item.id) === String(id));
                 color="secondary"
                 outline
                 type="button"
-                onClick={() => navigate("/Term")}
+                onClick={() => navigate("/Technology")}
                 disabled={isSubmitting}
               >
                 انصراف

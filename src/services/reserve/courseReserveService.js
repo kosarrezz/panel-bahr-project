@@ -8,14 +8,17 @@ export const getCourseReservesApi = async (params) => {
     throw error;
   }
 };
-export const sendReserveToCourseApi  = async (reserveData) => {
-    try{
-        const response = await http.post("/CourseReserve/SendReserveToCourse", reserveData);
-        return response.data;
-    }catch(error){
-        throw error
-    }
-}
+export const sendReserveToCourseApi = async (reserveData) => {
+  try {
+    const response = await http.post(
+      "/CourseReserve/SendReserveToCourse",
+      reserveData,
+    );
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
 export const getCourseReserveByIdApi = async (courseId) => {
   try {
     const response = await http.get(`/CourseReserve/${courseId}`);
@@ -28,7 +31,7 @@ export const getCourseGroupsApi = async (params = {}) => {
   const response = await http.get("/CourseGroup", {
     params: {
       PageNumber: 1,
-      RowsOfPage: 100, 
+      RowsOfPage: 100,
       ...params,
     },
   });

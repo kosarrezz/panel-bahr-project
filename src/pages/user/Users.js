@@ -5,7 +5,7 @@ import { Search, Eye, Edit } from "react-feather";
 import toast from "react-hot-toast";
 import { getUserListApi } from "../../services/user/user-services";
 import { useNavigate } from "react-router-dom";
-import { Modal, ModalHeader, ModalBody ,ModalFooter,Button} from "reactstrap";
+import { Modal, ModalHeader, ModalBody, ModalFooter, Button } from "reactstrap";
 import UserStats from "./UsersStats";
 import { getDashboardReportApi } from "../../services/report.service/reportservice";
 
@@ -24,7 +24,6 @@ const Users = () => {
   const fetchUsers = async () => {
     setIsLoading(true);
     setHasError(false);
-    //ارسالیapi
     try {
       const data = await getUserListApi({
         PageNumber: 1,
@@ -47,7 +46,7 @@ const Users = () => {
       setIsLoading(false);
     }
   };
-  //سرح
+
   useEffect(() => {
     fetchUsers();
   }, [debouncedSearchTerm]);
@@ -58,24 +57,19 @@ const Users = () => {
 
     return () => clearTimeout(timer);
   }, [searchTerm]);
-  //کارت های بالا
   useEffect(() => {
     const fetchReport = async () => {
       try {
         const res = await getDashboardReportApi();
         setDashboardReport(res);
-      } catch (err) {
-      }
+      } catch (err) {}
     };
     fetchReport();
   }, []);
-  //جزییات کاربر
   const handleOpenDetail = (user) => {
     setUsersDetail(user);
     setIsOpenDetail(true);
   };
-
-  //محتوای توی جدولل
 
   const columns = [
     {
@@ -145,8 +139,7 @@ const Users = () => {
           <span
             role="button"
             className="cursor-pointer text-secondary"
-             onClick={() => navigate(`/user/detail/${row.id}`)}
-
+            onClick={() => navigate(`/user/detail/${row.id}`)}
             title="مشاهده جزئیات"
           >
             <Eye size={17} />
@@ -162,7 +155,6 @@ const Users = () => {
         </div>
       ),
     },
-    //استایل های شخصی
   ];
   const customStyles = {
     table: {
@@ -206,16 +198,15 @@ const Users = () => {
       },
     },
     noData: {
-  style: {
-    backgroundColor: "transparent",
-    color: "#b4b7bd",
-  },
-},
-
+      style: {
+        backgroundColor: "transparent",
+        color: "#b4b7bd",
+      },
+    },
   };
   return (
     <>
-      <UserStats reportData={dashboardReport}  />
+      <UserStats reportData={dashboardReport} />
 
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>

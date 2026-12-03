@@ -1,7 +1,6 @@
 import {
   Card,
   CardBody,
-  Badge,
   Spinner,
   Modal,
   ModalHeader,
@@ -13,8 +12,7 @@ import { Search, Eye, Edit } from "react-feather";
 import toast from "react-hot-toast";
 import { getClassRoomList } from "../../services/classRoomService/classRoomService";
 import { useNavigate } from "react-router-dom";
-import ClassRommStats from './ClassRommStats'
-/*import { getDashboardReportApi } from "../../services/report.service/reportservice";*/
+import ClassRoomStats from "./ClassRoomStats";
 
 const ClassRoom = () => {
   const navigate = useNavigate();
@@ -25,14 +23,10 @@ const ClassRoom = () => {
   const [hasError, setHasError] = useState(false);
   const [classList, setClassList] = useState([]);
   const [isOpenDetail, setIsOpenDetail] = useState(false);
-  const [dashboardReport, setDashboardReport] = useState(null);
-
-
 
   const fetchClassRoom = async () => {
     setIsLoading(true);
     setHasError(false);
-    //ارسالیapi
     try {
       const data = await getClassRoomList({
         PageNumber: 1,
@@ -43,9 +37,8 @@ const ClassRoom = () => {
       if (data?.success === false) {
         throw new Error(data.message || "دریافت کلاس ها انجام نشد");
       }
-   console.log(data);
 
-setClassList(Array.isArray(data) ? data : []);
+      setClassList(Array.isArray(data) ? data : []);
     } catch (error) {
       setHasError(true);
 
@@ -56,7 +49,6 @@ setClassList(Array.isArray(data) ? data : []);
       setIsLoading(false);
     }
   };
-  //سرح
   useEffect(() => {
     fetchClassRoom();
   }, [debouncedSearchTerm]);
@@ -68,28 +60,16 @@ setClassList(Array.isArray(data) ? data : []);
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-const filteredClassList = classList.filter((item) =>
-    item.classRoomName?.toLowerCase().includes(debouncedSearchTerm.toLowerCase())
+  const filteredClassList = classList.filter((item) =>
+    item.classRoomName
+      ?.toLowerCase()
+      .includes(debouncedSearchTerm.toLowerCase()),
   );
-  //کارت های بالا
-  /*useEffect(() => {
-    const fetchReport = async () => {
-      try {
-        const res = await getDashboardReportApi();
-        setDashboardReport(res);
-      } catch (err) {
-      }
-    };
-      }, []);
-    fetchReport();*/
 
-  //جزییات کلاس
   const handleOpenDetail = (classList) => {
     setClassRoomDetail(classList);
     setIsOpenDetail(true);
   };
-
-  //محتوای توی جدولل
 
   const columns = [
     {
@@ -99,21 +79,14 @@ const filteredClassList = classList.filter((item) =>
     },
     {
       name: "ظرفیت",
-      selector: (row) => row.capacity || 0,
+      selector: (row) => row.capacity ?? 0,
       sortable: true,
     },
     {
       name: "ساختمان",
       selector: (row) => row.building?.buildingName || "نامشخص",
     },
-    {
-      name: "وضعیت",
-      cell: (row) => (
-        <Badge color={row.building?.active ? "light-success" : "light-danger"} pill>
-          {row.building?.active ? "فعال" : "غیر فعال"}
-        </Badge>
-      ),
-    },
+
     {
       name: "عملیات",
       cell: (row) => (
@@ -180,16 +153,15 @@ const filteredClassList = classList.filter((item) =>
       },
     },
     noData: {
-  style: {
-    backgroundColor: "transparent",
-    color: "#b4b7bd",
-  },
-},
-
+      style: {
+        backgroundColor: "transparent",
+        color: "#b4b7bd",
+      },
+    },
   };
-   return (
-     <>
-         <ClassRommStats classRoomList={classList} />
+  return (
+    <>
+      <ClassRoomStats classRoomList={classList} />
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">ClassRoom</h4>
@@ -229,7 +201,7 @@ const filteredClassList = classList.filter((item) =>
             columns={columns}
             className="react-dataTable"
             responsive
- data={filteredClassList}              
+            data={filteredClassList}
             noHeader
             pagination
             sortServer
@@ -241,13 +213,13 @@ const filteredClassList = classList.filter((item) =>
                 style={{ minHeight: "300px" }}
               >
                 <Spinner color="primary" />
-                <span className="ms-1">در حال بارگذاری دوره‌ها...</span>
+                <span className="ms-1">در حال بارگذاری کلاس...</span>
               </div>
             }
             noDataComponent={
               hasError ? (
                 <div className="p-3 text-center">
-                  <div className="mb-2">دریافت دوره‌ها با خطا مواجه شد.</div>
+                  <div className="mb-2">دریافت کلاس با خطا مواجه شد.</div>
 
                   <button
                     type="button"
@@ -258,71 +230,55 @@ const filteredClassList = classList.filter((item) =>
                   </button>
                 </div>
               ) : (
-                <div className="p-3">دوره‌ای یافت نشد</div>
+                <div className="p-3">کلاس یافت نشد</div>
               )
             }
           />
           <Modal
-  isOpen={isOpenDetail}
-  toggle={() => setIsOpenDetail(!isOpenDetail)}
-  className="modal-dialog-centered modal-lg"
->
-  <ModalHeader
-    toggle={() => setIsOpenDetail(!isOpenDetail)}
-    className="bg-primary text-white"
-  >
-    جزئیات کلاس
-  </ModalHeader>
-
-  <ModalBody>
-    {ClassRoomDetail ? (
-      <div className="row gy-2">
-        <div className="col-md-6">
-          <span className="fw-bold">نام کلاس: </span>
-          <span>{ClassRoomDetail.classRoomName || "ثبت نشده"}</span>
-        </div>
-
-        <div className="col-md-6">
-          <span className="fw-bold">ظرفیت: </span>
-          <span>{ClassRoomDetail.capacity ?? 0}</span>
-        </div>
-
-        <div className="col-md-6">
-          <span className="fw-bold">نام ساختمان: </span>
-          <span>
-            {ClassRoomDetail.building?.buildingName || "ثبت نشده"}
-          </span>
-        </div>
-
-        <div className="col-md-6">
-          <span className="fw-bold">طبقه ساختمان: </span>
-          <span>{ClassRoomDetail.building?.floor ?? 0}</span>
-        </div>
-
-        <div className="col-md-6">
-          <span className="fw-bold">وضعیت ساختمان: </span>
-          <Badge
-            color={
-              ClassRoomDetail.building?.active
-                ? "light-success"
-                : "light-danger"
-            }
-            pill
+            isOpen={isOpenDetail}
+            toggle={() => setIsOpenDetail(!isOpenDetail)}
+            className="modal-dialog-centered modal-lg"
           >
-            {ClassRoomDetail.building?.active ? "فعال" : "غیرفعال"}
-          </Badge>
-        </div>
-      </div>
-    ) : (
-      <div className="text-center p-3">اطلاعاتی یافت نشد</div>
-    )}
-  </ModalBody>
-</Modal>
+            <ModalHeader
+              toggle={() => setIsOpenDetail(!isOpenDetail)}
+              className="bg-primary text-white"
+            >
+              جزئیات کلاس
+            </ModalHeader>
 
+            <ModalBody>
+              {ClassRoomDetail ? (
+                <div className="row gy-2">
+                  <div className="col-md-6">
+                    <span className="fw-bold">نام کلاس: </span>
+                    <span>{ClassRoomDetail.classRoomName || "ثبت نشده"}</span>
+                  </div>
 
+                  <div className="col-md-6">
+                    <span className="fw-bold">ظرفیت: </span>
+                    <span>{ClassRoomDetail.capacity ?? 0}</span>
+                  </div>
+
+                  <div className="col-md-6">
+                    <span className="fw-bold">نام ساختمان: </span>
+                    <span>
+                      {ClassRoomDetail.building?.buildingName || "ثبت نشده"}
+                    </span>
+                  </div>
+
+                  <div className="col-md-6">
+                    <span className="fw-bold">طبقه ساختمان: </span>
+                    <span>{ClassRoomDetail.building?.floor ?? 0}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center p-3">اطلاعاتی یافت نشد</div>
+              )}
+            </ModalBody>
+          </Modal>
         </CardBody>
       </Card>
     </>
   );
-}
+};
 export default ClassRoom;

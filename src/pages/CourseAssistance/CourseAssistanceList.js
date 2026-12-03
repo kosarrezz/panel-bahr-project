@@ -1,7 +1,6 @@
 import {
   Card,
   CardBody,
-  Badge,
   Spinner,
   Modal,
   ModalHeader,
@@ -11,10 +10,10 @@ import DataTable from "react-data-table-component";
 import { useState, useEffect } from "react";
 import { Search, Eye, Edit } from "react-feather";
 import toast from "react-hot-toast";
-import { getCourseAssistanceApi  } from "../../services/courseAssistanceService/courseAssistanceService";
+import { getCourseAssistanceApi } from "../../services/courseAssistanceService/courseAssistanceService";
 import { useNavigate } from "react-router-dom";
 import { getDashboardReportApi } from "../../services/report.service/reportservice";
-import AssistanceStats from './AssistanceStats'
+import AssistanceStats from "./AssistanceStats";
 
 const CourseAssistanceList = () => {
   const navigate = useNavigate();
@@ -27,21 +26,17 @@ const CourseAssistanceList = () => {
   const [isOpenDetail, setIsOpenDetail] = useState(false);
   const [dashboardReport, setDashboardReport] = useState(null);
 
-
-
-const fetchAssistants = async () => {
+  const fetchAssistants = async () => {
     setIsLoading(true);
     setHasError(false);
-    //ارسالیapi
     try {
-  const data = await getCourseAssistanceApi();
+      const data = await getCourseAssistanceApi();
 
       if (data?.success === false) {
         throw new Error(data.message || "دریافت  لیست دستیار ها انجام نشد");
       }
-   console.log(data);
 
-setClassList(Array.isArray(data) ? data : []);
+      setClassList(Array.isArray(data) ? data : []);
     } catch (error) {
       setHasError(true);
 
@@ -52,10 +47,9 @@ setClassList(Array.isArray(data) ? data : []);
       setIsLoading(false);
     }
   };
-  //سرح
-    useEffect(() => {
-     fetchAssistants();
-   }, []); 
+  useEffect(() => {
+    fetchAssistants();
+  }, []);
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -64,33 +58,30 @@ setClassList(Array.isArray(data) ? data : []);
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-const filteredList = classList.filter((item) => {
-  const search = debouncedSearchTerm.toLowerCase();
-  return (
-    item.assistanceName?.toLowerCase().includes(search) ||
-    item.courseName?.toLowerCase().includes(search)
-  );
-});
-  //کارت های بالا
-useEffect(() => {
+  const filteredList = classList.filter((item) => {
+    const search = debouncedSearchTerm.toLowerCase();
+    return (
+      item.assistanceName?.toLowerCase().includes(search) ||
+      item.courseName?.toLowerCase().includes(search)
+    );
+  });
+  useEffect(() => {
     const fetchReport = async () => {
       try {
         const res = await getDashboardReportApi();
         setDashboardReport(res);
       } catch (err) {
-        console.error(err);
+        toast.error("خطا در دریافت آمار");
       }
     };
 
     fetchReport();
   }, []);
-  //جزییات دستیار
+
   const handleOpenDetail = (classList) => {
     setClassRoomDetail(classList);
     setIsOpenDetail(true);
   };
-
-  //محتوای توی جدولل
 
   const columns = [
     {
@@ -103,17 +94,16 @@ useEffect(() => {
       selector: (row) => row.courseName || "---",
       sortable: true,
     },
-             {
+    {
       name: "شناسه دستیار  ",
-      selector: (row) => row.userId  || "---",
+      selector: (row) => row.userId || "---",
       sortable: true,
     },
-       {
+    {
       name: "تاریخ ثبت ",
       selector: (row) => row.inserDate || "---",
       sortable: true,
     },
-
 
     {
       name: "عملیات",
@@ -181,16 +171,15 @@ useEffect(() => {
       },
     },
     noData: {
-  style: {
-    backgroundColor: "transparent",
-    color: "#b4b7bd",
-  },
-},
-
+      style: {
+        backgroundColor: "transparent",
+        color: "#b4b7bd",
+      },
+    },
   };
-   return (
-     <>
-<AssistanceStats reportData={dashboardReport} />
+  return (
+    <>
+      <AssistanceStats reportData={dashboardReport} />
 
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
@@ -209,7 +198,7 @@ useEffect(() => {
             <input
               type="text"
               className="form-control border-0 bg-transparent shadow-none text-body"
-              placeholder= "جستجو دستیارها ..."
+              placeholder="جستجو دستیارها ..."
               value={searchTerm}
               onChange={(e) => setsearchTerm(e.target.value)}
             />
@@ -249,69 +238,66 @@ useEffect(() => {
             noDataComponent={
               hasError ? (
                 <div className="p-3 text-center">
-                  <div className="mb-2">دریافت لیست دستیارها با خطا مواجه شد.</div>
+                  <div className="mb-2">
+                    دریافت لیست دستیارها با خطا مواجه شد.
+                  </div>
 
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-primary"
-                 onClick={fetchAssistants}                  >
+                    onClick={fetchAssistants}
+                  >
                     تلاش مجدد
                   </button>
                 </div>
               ) : (
-                <div className="p-3">دوره‌ای یافت نشد</div>
+                <div className="p-3">دستیاری یافت نشد</div>
               )
             }
           />
           <Modal
-  isOpen={isOpenDetail}
-  toggle={() => setIsOpenDetail(!isOpenDetail)}
-  className="modal-dialog-centered modal-lg"
->
-  <ModalHeader
-    toggle={() => setIsOpenDetail(!isOpenDetail)}
-    className="bg-primary text-white"
-  >
-    جزئیات دستیار
-  </ModalHeader>
+            isOpen={isOpenDetail}
+            toggle={() => setIsOpenDetail(!isOpenDetail)}
+            className="modal-dialog-centered modal-lg"
+          >
+            <ModalHeader
+              toggle={() => setIsOpenDetail(!isOpenDetail)}
+              className="bg-primary text-white"
+            >
+              جزئیات دستیار
+            </ModalHeader>
 
-  <ModalBody>
-    {ClassRoomDetail ? (
-      <div className="row gy-2">
-        <div className="col-md-6">
-          <span className="fw-bold">نام دستیار: </span>
-          <span>{ClassRoomDetail.assistanceName || "ثبت نشده"}</span>
-        </div>
+            <ModalBody>
+              {ClassRoomDetail ? (
+                <div className="row gy-2">
+                  <div className="col-md-6">
+                    <span className="fw-bold">نام دستیار: </span>
+                    <span>{ClassRoomDetail.assistanceName || "ثبت نشده"}</span>
+                  </div>
 
-        <div className="col-md-6">
-          <span className="fw-bold">نام دوره: </span>
-          <span>{ClassRoomDetail.courseName ?? 0}</span>
-        </div>
+                  <div className="col-md-6">
+                    <span className="fw-bold">نام دوره: </span>
+                    <span>{ClassRoomDetail.courseName || "ثبت نشده"}</span>
+                  </div>
 
-        <div className="col-md-6">
-          <span className="fw-bold">تاریخ ثبت نام : </span>
-          <span>
-            {ClassRoomDetail.inserDate || "ثبت نشده"}
-          </span>
-        </div>
+                  <div className="col-md-6">
+                    <span className="fw-bold">تاریخ ثبت نام : </span>
+                    <span>{ClassRoomDetail.inserDate || "ثبت نشده"}</span>
+                  </div>
 
-        <div className="col-md-6">
-          <span className="fw-bold"> شناسه دستیار: </span>
-          <span>{ClassRoomDetail.courseId || "ثبت نشده" }</span>
-        </div>
-
-       
-      </div>
-    ) : (
-      <div className="text-center p-3">اطلاعاتی یافت نشد</div>
-    )}
-  </ModalBody>
-</Modal>
-
-
+                  <div className="col-md-6">
+                    <span className="fw-bold"> شناسه دستیار: </span>
+                    <span>{ClassRoomDetail.userId || "ثبت نشده"}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center p-3">اطلاعاتی یافت نشد</div>
+              )}
+            </ModalBody>
+          </Modal>
         </CardBody>
       </Card>
     </>
   );
-}
+};
 export default CourseAssistanceList;

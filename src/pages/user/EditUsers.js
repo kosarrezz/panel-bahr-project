@@ -18,7 +18,7 @@ import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import "@styles/react/libs/react-select/_react-select.scss";
 
-const AddUsers = () => {
+const EditUsers = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const user = location.state?.user;
@@ -104,7 +104,7 @@ const AddUsers = () => {
       }
     } catch (error) {
       toast.error(
-        error?.response?.data?.message || "خطا در برقراری ارتباط با سرور"
+        error?.response?.data?.message || "خطا در برقراری ارتباط با سرور",
       );
     }
   };
@@ -316,11 +316,7 @@ const AddUsers = () => {
                 انصراف
               </Button>
 
-              <Button
-                type="submit"
-                color="primary"
-                disabled={isSubmitting}
-              >
+              <Button type="submit" color="primary" disabled={isSubmitting}>
                 ذخیره تغییرات
               </Button>
             </div>
@@ -331,4 +327,4 @@ const AddUsers = () => {
   );
 };
 
-export default AddUsers;
+export default EditUsers;

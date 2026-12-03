@@ -35,18 +35,18 @@ const AddCourseAssistance = () => {
     const fetchInitialData = async () => {
       try {
         const courseRes = await getCourseListApi();
-        const rawCourses =
-          courseRes?.courseDtos || [];
+        const rawCourses = courseRes?.courseDtos || [];
         setCourseList(rawCourses);
 
         const userRes = await getUserListApi();
-const rawUsers = userRes?.listUser || [];
-const filteredUsers = rawUsers.filter(
-  (user) => Array.isArray(user.roles) && user.roles.some((role) => allowedRoles.includes(role))
-);
+        const rawUsers = userRes?.listUser || [];
+        const filteredUsers = rawUsers.filter(
+          (user) =>
+            Array.isArray(user.roles) &&
+            user.roles.some((role) => allowedRoles.includes(role)),
+        );
 
-setAssistantCandidates(filteredUsers);
-
+        setAssistantCandidates(filteredUsers);
       } catch (error) {
         toast.error("خطا در بارگذاری دوره‌ها یا کاربران");
       }

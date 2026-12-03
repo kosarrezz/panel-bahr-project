@@ -1,4 +1,3 @@
-// ** Reactstrap Imports
 import {
   Row,
   Col,
@@ -14,11 +13,9 @@ import {
   Spinner,
 } from "reactstrap";
 
-// ** Third Party Components
 import { useForm, Controller } from "react-hook-form";
 import toast from "react-hot-toast";
 
-// ** Services
 import { AddTechnologys } from "../../services/Technology/TechnologyServices";
 import { getDepartments } from "../../services/Department.Service/DepartmentService";
 import { useState, useEffect } from "react";
@@ -181,7 +178,7 @@ const AddTechnology = () => {
                 type="button"
                 color="secondary"
                 outline
-                onClick={() => navigate("/Term")}
+                onClick={() => navigate("/Technology")}
                 disabled={isSubmitting}
               >
                 انصراف

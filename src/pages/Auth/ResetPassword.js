@@ -159,15 +159,16 @@ export const ResetPassword = () => {
         >
           <Col className="px-xl-2 mx-auto" sm="8" md="6" lg="12">
             <CardTitle tag="h2" className="fw-bold mb-1">
-              Reset Password 🔒
+              بازنشانی رمز عبور 🔒
             </CardTitle>
             <CardText className="mb-2">
-              Your new password must be different from previously used passwords
+              رمز عبور جدید شما باید با رمزهای عبوری که قبلاً استفاده کرده‌اید
+              متفاوت باشد.
             </CardText>
             <Form onSubmit={handleSubmit} className=" mt-2">
               <div className="mb-1">
                 <Label className="form-label" for="gmail">
-                  your Email
+                  ایمیل
                 </Label>
                 <Input
                   type="email"
@@ -179,7 +180,7 @@ export const ResetPassword = () => {
               </div>
               <div className="mb-1">
                 <Label className="form-label" for="newPassword">
-                  New Password
+                  رمز عبور جدید{" "}
                 </Label>
                 <Input
                   type="password"
@@ -193,7 +194,7 @@ export const ResetPassword = () => {
 
               <div className="mb-1">
                 <Label className="form-label" for="confirmPassword">
-                  Confirm Password
+                  تکرار رمز عبور
                 </Label>
                 <Input
                   type="password"
@@ -204,7 +205,7 @@ export const ResetPassword = () => {
                 />
               </div>
               <Button type="submit" color="primary" block>
-                Set New Password
+                تنظیم رمز عبور جدید{" "}
               </Button>
             </Form>
           </Col>

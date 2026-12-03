@@ -25,7 +25,6 @@ const RevenueReport = ({
         const result = await getDashboardReportApi()
         setReportData(result)
       } catch (error) {
-        console.error('Error fetching dashboard report:', error)
       }
     }
 

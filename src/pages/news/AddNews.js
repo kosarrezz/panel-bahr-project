@@ -1,6 +1,3 @@
-// ** React Imports
-
-// ** Reactstrap Imports
 import {
   Row,
   Col,
@@ -15,7 +12,6 @@ import {
   FormFeedback,
 } from "reactstrap";
 
-// ** Third Party Components
 import { useForm, Controller } from "react-hook-form";
 import toast from "react-hot-toast";
 import {
@@ -24,7 +20,6 @@ import {
 } from "../../services/news-services/news-services";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-// ** Styles
 import "@styles/react/libs/react-select/_react-select.scss";
 
 const defaultValues = {
@@ -39,12 +34,8 @@ const defaultValues = {
 };
 
 const AddNews = () => {
-  // ** States
-
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
-
-  // ** Hooks
 
   useEffect(() => {
     const getCategories = async () => {
@@ -282,32 +273,6 @@ const AddNews = () => {
                 <FormFeedback>{errors.describe.message}</FormFeedback>
               )}
             </Col>
-
-  <Col md="6" className="mb-1">
-              <Label className="form-label" for="newsCategoryId">
-                نام نویسنده 
-                <span className="text-danger">* </span>
-              </Label>
-              <Controller
-                id="newsCategoryId"
-                control={control}
-                name="newsCategoryId"
-                rules={{ required: "لطفاً  نام نویسنده  را وارد کنید" }}
-                render={({ field }) => (
-                  <Input
-                    type="text"
-                    placeholder="نام نویسنده"
-                    invalid={errors.newsCategoryId && true}
-                    {...field}
-                  />
-                )}
-              />
-              {errors.newsCategoryId && (
-                <FormFeedback>{errors.newsCategoryId.message}</FormFeedback>
-              )}
-            </Col>
-
-           
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="imageFile">

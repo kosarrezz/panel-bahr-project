@@ -10,9 +10,8 @@ import DataTable from "react-data-table-component";
 import { useState, useEffect } from "react";
 import { Search, Eye } from "react-feather";
 import toast from "react-hot-toast";
-import { getcourseLevel  } from "../../services/CourseLevelService/CourseLevelService";
+import { getcourseLevel } from "../../services/CourseLevelService/CourseLevelService";
 import { useNavigate } from "react-router-dom";
-import { getDashboardReportApi } from "../../services/report.service/reportservice";
 
 const CourseLevel = () => {
   const navigate = useNavigate();
@@ -21,23 +20,18 @@ const CourseLevel = () => {
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const [levelsList , setlevelsList ] = useState([]);
+  const [levelsList, setlevelsList] = useState([]);
   const [isOpenDetail, setIsOpenDetail] = useState(false);
-  const [dashboardReport, setDashboardReport] = useState(null);
 
-
-
-const fetchLevels  = async () => {
+  const fetchLevels = async () => {
     setIsLoading(true);
     setHasError(false);
-    //ارسالیapi
     try {
-  const data = await getcourseLevel();
+      const data = await getcourseLevel();
 
       if (data?.success === false) {
         throw new Error(data.message || "دریافت  لیست سطح ها انجام نشد");
       }
-   console.log(data);
 
       setlevelsList(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -50,10 +44,10 @@ const fetchLevels  = async () => {
       setIsLoading(false);
     }
   };
-  //سرح
-    useEffect(() => {
-     fetchLevels ();
-   }, []); 
+
+  useEffect(() => {
+    fetchLevels();
+  }, []);
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -62,47 +56,27 @@ const fetchLevels  = async () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-const filteredList = levelsList.filter((item) => {
-  const search = debouncedSearchTerm.toLowerCase();
-  return (
-    item.levelName?.toLowerCase().includes(search)
-  );
-});
-  //کارت های بالا
-useEffect(() => {
-    const fetchReport = async () => {
-      try {
-        const res = await getDashboardReportApi();
-        setDashboardReport(res);
-      } catch (err) {
-        console.error(err);
-      }
-    };
+  const filteredList = levelsList.filter((item) => {
+    const search = debouncedSearchTerm.toLowerCase();
+    return item.levelName?.toLowerCase().includes(search);
+  });
 
-    fetchReport();
-  }, []);
-  //جزییات سطح
   const handleOpenDetail = (level) => {
     setCourseLevelDetail(level);
     setIsOpenDetail(true);
   };
 
-  //محتوای توی جدولل
-
   const columns = [
-
     {
       name: "نام سطح",
       selector: (row) => row.levelName || "---",
       sortable: true,
     },
-             {
+    {
       name: " آیکون  ",
-      selector: (row) => row.iconAddress  || "---",
+      selector: (row) => row.iconAddress || "---",
       sortable: true,
     },
-       
-
 
     {
       name: "عملیات",
@@ -116,7 +90,6 @@ useEffect(() => {
           >
             <Eye size={17} />
           </span>
-
         </div>
       ),
     },
@@ -163,16 +136,14 @@ useEffect(() => {
       },
     },
     noData: {
-  style: {
-    backgroundColor: "transparent",
-    color: "#b4b7bd",
-  },
-},
-
+      style: {
+        backgroundColor: "transparent",
+        color: "#b4b7bd",
+      },
+    },
   };
-   return (
-     <>
-
+  return (
+    <>
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Course Level</h4>
@@ -190,7 +161,7 @@ useEffect(() => {
             <input
               type="text"
               className="form-control border-0 bg-transparent shadow-none text-body"
-              placeholder= "جستجو سطح ها ..."
+              placeholder="جستجو سطح ها ..."
               value={searchTerm}
               onChange={(e) => setsearchTerm(e.target.value)}
             />
@@ -202,7 +173,7 @@ useEffect(() => {
           onClick={() => navigate("/courseLevel/add")}
         >
           {" "}
-          + Add  Course Level
+          + Add Course Level
         </button>
       </div>
 
@@ -235,7 +206,8 @@ useEffect(() => {
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-primary"
-                 onClick={fetchLevels}                  >
+                    onClick={fetchLevels}
+                  >
                     تلاش مجدد
                   </button>
                 </div>
@@ -245,51 +217,43 @@ useEffect(() => {
             }
           />
           <Modal
-  isOpen={isOpenDetail}
-  toggle={() => setIsOpenDetail(!isOpenDetail)}
-  className="modal-dialog-centered modal-lg"
->
-  <ModalHeader
-    toggle={() => setIsOpenDetail(!isOpenDetail)}
-    className="bg-primary text-white"
-  >
-    جزئیات سطح
-  </ModalHeader>
+            isOpen={isOpenDetail}
+            toggle={() => setIsOpenDetail(!isOpenDetail)}
+            className="modal-dialog-centered modal-lg"
+          >
+            <ModalHeader
+              toggle={() => setIsOpenDetail(!isOpenDetail)}
+              className="bg-primary text-white"
+            >
+              جزئیات سطح
+            </ModalHeader>
 
-  <ModalBody>
-    {CourseLevelDetail ? (
-      <div className="row gy-2">
-        <div className="col-md-6">
-          <span className="fw-bold">شناسه : </span>
-          <span>{CourseLevelDetail.id || "ثبت نشده"}</span>
-        </div>
+            <ModalBody>
+              {CourseLevelDetail ? (
+                <div className="row gy-2">
+                  <div className="col-md-6">
+                    <span className="fw-bold">شناسه : </span>
+                    <span>{CourseLevelDetail.id || "ثبت نشده"}</span>
+                  </div>
 
-      
+                  <div className="col-md-6">
+                    <span className="fw-bold">نام سطح: </span>
+                    <span>{CourseLevelDetail.levelName || "ثبت نشده"}</span>
+                  </div>
 
-        <div className="col-md-6">
-          <span className="fw-bold">نام سطح: </span>
-          <span>
-            {CourseLevelDetail.levelName || "ثبت نشده"}
-          </span>
-        </div>
-
-        <div className="col-md-6">
-          <span className="fw-bold">  آیکون :</span>
-          <span>{CourseLevelDetail.iconAddress || "ثبت نشده" }</span>
-        </div>
-
-       
-      </div>
-    ) : (
-      <div className="text-center p-3">اطلاعاتی یافت نشد</div>
-    )}
-  </ModalBody>
-</Modal>
-
-
+                  <div className="col-md-6">
+                    <span className="fw-bold"> آیکون :</span>
+                    <span>{CourseLevelDetail.iconAddress || "ثبت نشده"}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center p-3">اطلاعاتی یافت نشد</div>
+              )}
+            </ModalBody>
+          </Modal>
         </CardBody>
       </Card>
     </>
   );
-}
+};
 export default CourseLevel;

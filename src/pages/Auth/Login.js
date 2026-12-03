@@ -1,9 +1,8 @@
 // ** React Imports
 import { useSkin } from "@hooks/useSkin";
-import { Link  , useNavigate} from "react-router-dom";
-import { useForm,Controller  } from "react-hook-form";
-  import { loginAPI} from '../../services/authService/authService'
-
+import { Link, useNavigate } from "react-router-dom";
+import { useForm, Controller } from "react-hook-form";
+import { loginAPI } from "../../services/authService/authService";
 
 // ** Icons Imports
 import { Facebook, Twitter, Mail, GitHub } from "react-feather";
@@ -35,41 +34,39 @@ const Login = () => {
   const navigate = useNavigate();
 
   const source = skin === "dark" ? illustrationsDark : illustrationsLight;
-const {
-  control,
-  handleSubmit,
-  formState: { errors },
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
   } = useForm({
-  defaultValues: {
-    email: "",
-    password: "",
-  },
-});
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
 
-const [serverError , setServerError] = useState('')
+  const [serverError, setServerError] = useState("");
 
-const onSubmit = async (data) => {
-  setServerError('')
-  try {
-    const result = await loginAPI(data);
+  const onSubmit = async (data) => {
+    setServerError("");
+    try {
+      const result = await loginAPI(data);
 
-    if (result && result.token) {
-      localStorage.setItem("token", result.token);
-      localStorage.setItem("email", data.email);
-      navigate("/");
-    } else {
-      setServerError(result?.message || "ورود ناموفق بود"); 
+      if (result && result.token) {
+        localStorage.setItem("token", result.token);
+        localStorage.setItem("email", data.email);
+        navigate("/");
+      } else {
+        setServerError(result?.message || "ورود ناموفق بود");
+      }
+    } catch (error) {
+      const msg =
+        error?.response?.data?.message ||
+        error?.response?.data?.ErrorMessage ||
+        "ورود ناموفق بود دوباره تلاش کنید";
+      setServerError(msg);
     }
-  } catch (error) {
-    const msg =
-      error?.response?.data?.message ||
-      error?.response?.data?.ErrorMessage ||
-      "ورود ناموفق بود دوباره تلاش کنید";
-    setServerError(msg);
-  }
-};
-
-
+  };
 
   return (
     <div className="auth-wrapper auth-cover">
@@ -141,7 +138,6 @@ const onSubmit = async (data) => {
               </g>
             </g>
           </svg>
-          <h2 className="brand-text text-primary ms-1">Vuexy</h2>
         </Link>
         <Col className="d-none d-lg-flex align-items-center p-5" lg="8" sm="12">
           <div className="w-100 d-lg-flex align-items-center justify-content-center px-5">
@@ -155,88 +151,94 @@ const onSubmit = async (data) => {
         >
           <Col className="px-xl-2 mx-auto" sm="8" md="6" lg="12">
             <CardTitle tag="h2" className="fw-bold mb-1">
-              Welcome to Vuexy! 👋
+              👋 به آکادمی بحرالعلوم خوش آمدید
             </CardTitle>
             <CardText className="mb-2">
-              Please sign-in to your account and start the adventure
+              لطفاً وارد حساب کاربری‌تان شوید و ماجراجویی را آغاز کنید
             </CardText>
-                              <Form
-                className="auth-login-form mt-2"
-                onSubmit={handleSubmit(onSubmit)}
-              >
+            <Form
+              className="auth-login-form mt-2"
+              onSubmit={handleSubmit(onSubmit)}
+            >
+              <div className="mb-1">
+                <Label className="form-label" for="login-email">
+                  ایمیل
+                </Label>
+                <Controller
+                  name="email"
+                  control={control}
+                  rules={{
+                    required: "ایمیل را وارد کنید",
+                    pattern: {
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: "فرمت ایمیل نامعتبر است",
+                    },
+                  }}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      type="email"
+                      id="login-email"
+                      placeholder="john@example.com"
+                      autoFocus
+                      invalid={!!errors.email}
+                    />
+                  )}
+                />
+                {errors.email && (
+                  <span className="text-danger">{errors.email.message}</span>
+                )}
+              </div>
 
-                    <div className="mb-1">
-                      <Label className="form-label" for="login-email">Email</Label>
-                      <Controller
-                        name="email"
-                                                      control={control}
-                              rules={{
-                                required: "ایمیل را وارد کنید",
-                                pattern: {
-                                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                  message: "فرمت ایمیل نامعتبر است"
-                                }
-                              }}
-                        render={({ field }) => (
-                          <Input
-                            {...field}
-                            type="email"
-                            id="login-email"
-                            placeholder="john@example.com"
-                            autoFocus
-                            invalid={!!errors.email}
-                          />
-                        )}
-                      />
-                      {errors.email && <span className="text-danger">{errors.email.message}</span>}
-                    </div>
+              <div className="mb-1">
+                <Label className="form-label" for="login-password">
+                  پسوورد
+                </Label>
+                <Controller
+                  name="password"
+                  control={control}
+                  rules={{
+                    required: "رمز عبور را وارد کنید",
+                    minLength: {
+                      value: 6,
+                      message: "رمز عبور باید حداقل ۶ کاراکتر باشد",
+                    },
+                  }}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      type="password"
+                      id="login-password"
+                      invalid={!!errors.password}
+                    />
+                  )}
+                />
+                {errors.password && (
+                  <span className="text-danger">{errors.password.message}</span>
+                )}
+              </div>
 
-                    <div className="mb-1">
-                      <Label className="form-label" for="login-password">Password</Label>
-                      <Controller
-                        name="password"
-                        control={control}
-                          rules={{
-                            required: "رمز عبور را وارد کنید",
-                            minLength: {
-                              value: 6,
-                              message: "رمز عبور باید حداقل ۶ کاراکتر باشد"
-                            }
-                          }}
-                        render={({ field }) => (
-                          <Input
-                            {...field}
-                            type="password"
-                            id="login-password"
-                            invalid={!!errors.password}
-                          />
-                        )}
-                      />
-                      {errors.password && <span className="text-danger">{errors.password.message}</span>}
-                    </div>
+              <Button type="submit" color="primary" block>
+                Sign in
+              </Button>
 
-                    <Button type="submit" color="primary" block>Sign in</Button>
+              {serverError && (
+                <div className="text-danger mb-1">{serverError}</div>
+              )}
+            </Form>
 
+            <p className="text-center mt-2">
+              <span className="me-25">حساب کاربری نداری؟</span>
+              <Link to="/register">
+                <small>ثبت‌نام کن</small>
+              </Link>
+            </p>
 
-                    
-                       {serverError && (
-                        <div className="text-danger mb-1">{serverError}</div>
-                      )}
-                  </Form>
-
-
-              <p className="text-center mt-2">
-                <span className="me-25">حساب کاربری نداری؟</span>
-                <Link to="/register">
-                  <small>ثبت‌نام کن</small>
-                </Link>
-              </p>
-
-              <p className="text-center mt-1">
-                <Link to="/forgot-password">
-                  <small>رمز عبورت را فراموش کردی؟</small>
-                </Link>
-              </p>
+            <p className="text-center mt-1">
+              <Link to="/forgot-password">
+                <small>رمز عبورت را فراموش کردی؟</small>
+              </Link>
+            </p>
 
             <div className="divider my-2">
               <div className="divider-text">or</div>

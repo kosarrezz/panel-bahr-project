@@ -24,7 +24,6 @@ export const createNewsApi = async (newsData) => {
   formData.append("Keyword", newsData.keyword);
   formData.append("GoogleDescribe", newsData.googleDescribe);
   formData.append("NewsCatregoryId", newsData.newsCategoryId);
-  formData.append("NewsCategoryId", newsData.newsCategoryId);
 
   const response = await http.post("/News/CreateNews", formData);
   return response.data;

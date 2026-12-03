@@ -20,7 +20,6 @@ import toast from "react-hot-toast";
 // ** Services
 import { createBuildingApi } from "../../services/buildingService/buildingService";
 
-// ** Utils
 import { useNavigate } from "react-router-dom";
 
 const defaultValues = {
@@ -29,7 +28,6 @@ const defaultValues = {
   latitude: "",
   longitude: "",
 };
-
 
 const AddBuilding = () => {
   // ** States
@@ -46,19 +44,16 @@ const AddBuilding = () => {
     mode: "onChange",
   });
 
-  
-
   const onSubmit = async (data) => {
-
-  const buildingData = {
-  buildingName: data.buildingName,
-  floor: Number(data.floor),
-latitude: String(data.latitude),
-  longitude: String(data.longitude),
-};
+    const buildingData = {
+      buildingName: data.buildingName,
+      floor: Number(data.floor),
+      latitude: String(data.latitude),
+      longitude: String(data.longitude),
+    };
 
     try {
-const result = await createBuildingApi(buildingData);
+      const result = await createBuildingApi(buildingData);
       if (result?.success) {
         toast.success(result?.message || "ساختمان با موفقیت ایجاد شد");
         reset();
@@ -85,7 +80,6 @@ const result = await createBuildingApi(buildingData);
       <CardBody className="my-2 py-50">
         <Form onSubmit={handleSubmit(onSubmit, onError)}>
           <Row>
-
             <Col md="6" className="mb-1">
               <Label className="form-label" for="buildingName">
                 نام ساختمان <span className="text-danger">*</span>
@@ -110,7 +104,7 @@ const result = await createBuildingApi(buildingData);
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="floor">
-                  تعداد طبقات <span className="text-danger">*</span>
+                تعداد طبقات <span className="text-danger">*</span>
               </Label>
               <Controller
                 id="floor"
@@ -133,7 +127,7 @@ const result = await createBuildingApi(buildingData);
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="latitude">
-                 عرض جغرافیایی <span className="text-danger">*</span>
+                عرض جغرافیایی <span className="text-danger">*</span>
               </Label>
               <Controller
                 id="latitude"
@@ -155,9 +149,9 @@ const result = await createBuildingApi(buildingData);
               )}
             </Col>
 
-           <Col md="6" className="mb-1">
+            <Col md="6" className="mb-1">
               <Label className="form-label" for="longitude">
-                 طول جغرافیایی <span className="text-danger">*</span>
+                طول جغرافیایی <span className="text-danger">*</span>
               </Label>
               <Controller
                 id="longitude"
@@ -178,8 +172,6 @@ const result = await createBuildingApi(buildingData);
                 <FormFeedback>{errors.longitude.message}</FormFeedback>
               )}
             </Col>
-
-
 
             <Col xs="12" className="mt-2">
               <Button type="submit" className="me-1" color="primary">

@@ -1,7 +1,5 @@
-// ** React Imports
 import { useState, useEffect } from "react";
 
-// ** Reactstrap Imports
 import {
   Row,
   Col,
@@ -16,20 +14,16 @@ import {
   FormFeedback,
 } from "reactstrap";
 
-// ** Third Party Components
 import Select from "react-select";
 import { useForm, Controller } from "react-hook-form";
 import toast from "react-hot-toast";
 
-// ** Services
 import http from "../../services/http-service.js/http-service";
 import { createCourse } from "../../services/courses/course.service";
 
-// ** Utils
 import { selectThemeColors } from "@utils";
 import { useNavigate } from "react-router-dom";
 
-// ** Styles
 import "@styles/react/libs/react-select/_react-select.scss";
 
 const defaultValues = {
@@ -46,14 +40,12 @@ const defaultValues = {
 };
 
 const AddCourse = () => {
-  // ** States
   const navigate = useNavigate();
 
   const [teachers, setTeachers] = useState([]);
   const [courseStatuses, setCourseStatuses] = useState([]);
   const [courseLevels, setCourseLevels] = useState([]);
 
-  // ** Hooks
   const {
     handleSubmit,
     control,
@@ -64,7 +56,6 @@ const AddCourse = () => {
     mode: "onChange",
   });
 
-  // ** Effects
   useEffect(() => {
     const fetchTeachers = async () => {
       try {

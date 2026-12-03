@@ -2,11 +2,10 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Spinner, Card, CardBody } from "reactstrap";
 import { useForm, Controller } from "react-hook-form";
 import { useEffect, useState } from "react";
-   import {
-     getCourseAssistanceByIdApi,
-     updateCourseAssistanceApi
-   } from "../../services/courseAssistanceService/courseAssistanceService";
-
+import {
+  getCourseAssistanceByIdApi,
+  updateCourseAssistanceApi,
+} from "../../services/courseAssistanceService/courseAssistanceService";
 import toast from "react-hot-toast";
 
 const EditCourseAssistance = () => {
@@ -20,11 +19,10 @@ const EditCourseAssistance = () => {
     reset,
     formState: { errors },
   } = useForm({
-   defaultValues: {
-     courseId: "",
-     userId: ""
-   }
-
+    defaultValues: {
+      courseId: "",
+      userId: "",
+    },
   });
 
   useEffect(() => {
@@ -32,30 +30,35 @@ const EditCourseAssistance = () => {
       try {
         const res = await getCourseAssistanceByIdApi(id);
         reset({
-  courseId: res.courseId ?? "",
-  userId: res.userId ?? "",
-});
+          courseId: res.courseId ?? "",
+          userId: res.userId ?? "",
+        });
       } catch (error) {
+        toast.error(
+          error?.response?.data?.message || "خطا در دریافت اطلاعات دستیار",
+        );
       } finally {
         setLoading(false);
       }
     };
+
     fetchId();
   }, [id, reset]);
 
   const onSubmit = async (data) => {
     try {
-   const assistanceData = {
-     id: id,
-     courseId: data.courseId,
-  userId: Number(data.userId)    };
+      const assistanceData = {
+        id: id,
+        courseId: data.courseId,
+        userId: Number(data.userId),
+      };
 
-   await updateCourseAssistanceApi(assistanceData);
+      await updateCourseAssistanceApi(assistanceData);
 
       toast.success("ویرایش دستیار با موفقیت انجام شد");
       navigate("/CourseAssistanceList");
     } catch (error) {
-      toast.error(error.response?.data?.message || "خطا در ویرایش دستیار");
+      toast.error(error?.response?.data?.message || "خطا در ویرایش دستیار");
     }
   };
 
@@ -75,11 +78,11 @@ const EditCourseAssistance = () => {
     <div>
       <Card>
         <CardBody>
-          <h4> Edit : {id}</h4>
+          <h4>Edit : {id}</h4>
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="mb-1">
-              <label htmlFor="courseId"> شناسه دوره</label>
+              <label htmlFor="courseId">شناسه دوره</label>
               <Controller
                 name="courseId"
                 control={control}
@@ -104,22 +107,18 @@ const EditCourseAssistance = () => {
               />
             </div>
 
-          
-
-    
-
             <div className="mb-1">
-              <label htmlFor="userId">شناسیت دستیار  </label>
+              <label htmlFor="userId">شناسه دستیار</label>
               <Controller
                 name="userId"
                 control={control}
-                rules={{ required: " شناسه دستیار  الزامی است" }}
+                rules={{ required: "شناسه دستیار الزامی است" }}
                 render={({ field }) => (
                   <>
                     <input
                       {...field}
-                      type="text"
                       id="userId"
+                      type="text"
                       className={`form-control ${
                         errors.userId ? "is-invalid" : ""
                       }`}
@@ -133,7 +132,6 @@ const EditCourseAssistance = () => {
                 )}
               />
             </div>
-
 
             <button type="submit" className="btn btn-primary mt-2">
               ذخیره تغییرات

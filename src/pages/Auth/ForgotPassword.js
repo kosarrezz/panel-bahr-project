@@ -28,43 +28,46 @@ import "@styles/react/pages/page-authentication.scss";
 
 import { forgetPasswordAPI } from "../../services/authService/authService";
 import toast from "react-hot-toast";
- import { useState } from "react";
- 
+import { useState } from "react";
+
 const ForgotPassword = () => {
   // ** Hooks
   const { skin } = useSkin();
   const source = skin === "dark" ? illustrationsDark : illustrationsLight;
-  
-  const [email,setEmail] = useState("");
-  const[step ,setStep] = useState(1);
-  
+
+  const [email, setEmail] = useState("");
+  const [step, setStep] = useState(1);
+
   const onSubmit = async (e) => {
     e.preventDefault();
 
     const trimmedEmail = email.trim();
     setEmail(trimmedEmail);
 
-      if (!trimmedEmail) {
-        toast.error("لطفاً ایمیل خود را وارد کنید.");
-        return;
-      }
+    if (!trimmedEmail) {
+      toast.error("لطفاً ایمیل خود را وارد کنید.");
+      return;
+    }
 
     const currentOrigin = window.location.origin;
-    try{
-      const result = await forgetPasswordAPI(trimmedEmail, `${currentOrigin}/reset-password`);
+    try {
+      const result = await forgetPasswordAPI(
+        trimmedEmail,
+        `${currentOrigin}/reset-password`,
+      );
 
-      if(result.success){
+      if (result.success) {
         setStep(2);
       } else {
-      toast.error("ارسال لینک بازیابی انجام نشد دوباره تلاش کنید");
+        toast.error("ارسال لینک بازیابی انجام نشد دوباره تلاش کنید");
+      }
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        "ارسال لینک بازیابی انجام نشد دوباره تلاش کنید";
+      toast.error(message);
     }
-    }catch(error){
-    const message =
-    error.response?.data?.message || "ارسال لینک بازیابی انجام نشد دوباره تلاش کنید";
-     toast.error(message);    }
-  }
-
-
+  };
 
   return (
     <div className="auth-wrapper auth-cover">
@@ -149,56 +152,59 @@ const ForgotPassword = () => {
           sm="12"
         >
           <Col className="px-xl-2 mx-auto" sm="8" md="6" lg="12">
-              {step === 1 ? (
-                <>
-                  <CardTitle tag="h2" className="fw-bold mb-1">
-                    Forgot Password? 🔒
-                  </CardTitle>
-                  <CardText className="mb-2">
-                    Enter your email and we'll send you instructions to reset your password
-                  </CardText>
-                  <Form className="auth-forgot-password-form mt-2" onSubmit={onSubmit}>
-                    <div className="mb-1">
-                      <Label className="form-label" for="login-email">
-                        Email
-                      </Label>
-                      <Input
-                        type="email"
-                        id="login-email"
-                        placeholder="john@example.com"
-                        autoFocus
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        
-                      />
-                    </div>
-                    <Button color="primary" block>
-                      Send reset link
-                    </Button>
-                  </Form>
-                </>
-              ) : (
-                <>
+            {step === 1 ? (
+              <>
                 <CardTitle tag="h2" className="fw-bold mb-1">
-                    Check your Email ✉️
+                  رمز عبورتان را فراموش کرده‌اید؟ 🔒
                 </CardTitle>
-                  <CardText className="mb-2">
-                  We have sent a password reset link to <strong>{email}</strong>. 
-                    Please check your inbox and follow the instructions.
+                <CardText className="mb-2">
+                  ایمیلتان را وارد کنید تا دستورالعمل‌های بازنشانی رمز عبور را
+                  برایتان ارسال کنیم
                 </CardText>
-              <Button color="secondary" block onClick={() => setStep(1)}>
-                  Resend or Change Email
-              </Button>
-                      <p className="text-center mt-2">
-              <Link to="/login">
-                <ChevronLeft className="rotate-rtl me-25" size={14} />
-                <span className="align-middle">Back to login</span>
-              </Link>
-            </p>
+                <Form
+                  className="auth-forgot-password-form mt-2"
+                  onSubmit={onSubmit}
+                >
+                  <div className="mb-1">
+                    <Label className="form-label" for="login-email">
+                      ایمیل
+                    </Label>
+                    <Input
+                      type="email"
+                      id="login-email"
+                      placeholder="john@example.com"
+                      autoFocus
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                  <Button color="primary" block>
+                    ارسال لینک{" "}
+                  </Button>
+                </Form>
               </>
-              )}
-            </Col>
-
+            ) : (
+              <>
+                <CardTitle tag="h2" className="fw-bold mb-1">
+                  ایمیلتان را بررسی کنید ✉️{" "}
+                </CardTitle>
+                <CardText className="mb-2">
+                  لینک بازنشانی رمز عبور را به این آدرس فرستاده‌ایم:{" "}
+                  <strong>{email}</strong>. لطفاً صندوق ورودی ایمیلتان را بررسی
+                  کنید و دستورالعمل‌ها را دنبال کنید
+                </CardText>
+                <Button color="secondary" block onClick={() => setStep(1)}>
+                  ارسال دوباره/عوض کردن ایمیل{" "}
+                </Button>
+                <p className="text-center mt-2">
+                  <Link to="/login">
+                    <ChevronLeft className="rotate-rtl me-25" size={14} />
+                    <span className="align-middle">برگشت به صفحه ورود</span>
+                  </Link>
+                </p>
+              </>
+            )}
+          </Col>
         </Col>
       </Row>
     </div>

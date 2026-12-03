@@ -13,7 +13,7 @@ import {
 } from "reactstrap";
 import { useForm, Controller } from "react-hook-form";
 import toast from "react-hot-toast";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { createCourseLevel } from "../../services/CourseLevelService/CourseLevelService";
 import { getcourseLevel } from "../../services/CourseLevelService/CourseLevelService";
 import { useNavigate } from "react-router-dom";
@@ -55,11 +55,12 @@ const AddCourseLevel = () => {
     };
 
     try {
- await createCourseLevel(levelData); 
-       toast.success(" سطح دوره با موفقیت  اضافه شد");
-      reset({ 
-           levelName: "",
-      id: crypto.randomUUID(),});
+      await createCourseLevel(levelData);
+      toast.success(" سطح دوره با موفقیت  اضافه شد");
+      reset({
+        levelName: "",
+        id: crypto.randomUUID(),
+      });
       navigate("/courseLevel");
     } catch (error) {
       toast.error(error?.response?.data?.message || "خطا در ثبت سطح دوره");
@@ -78,7 +79,7 @@ const AddCourseLevel = () => {
       <CardBody className="my-2 py-50">
         <Form onSubmit={handleSubmit(onSubmit, onError)}>
           <Row>
-   <Col md="6" className="mb-1">
+            <Col md="6" className="mb-1">
               <Label className="form-label" for="levelName">
                 نام سطح دوره <span className="text-danger">*</span>
               </Label>
@@ -101,7 +102,7 @@ const AddCourseLevel = () => {
               )}
             </Col>
 
-   <Col md="6" className="mb-1">
+            <Col md="6" className="mb-1">
               <Label className="form-label" for="id">
                 شناسه یکتا (UUID) <span className="text-danger">*</span>
               </Label>

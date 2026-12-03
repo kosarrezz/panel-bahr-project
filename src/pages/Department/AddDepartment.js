@@ -1,7 +1,5 @@
-// ** React Imports
 import { useNavigate } from "react-router-dom";
 
-// ** Reactstrap Imports
 import {
   Row,
   Col,
@@ -17,11 +15,9 @@ import {
   Spinner,
 } from "reactstrap";
 
-// ** Third Party Components
 import { useForm, Controller } from "react-hook-form";
 import toast from "react-hot-toast";
 
-// ** Services
 import { addDepartment } from "../../services/Department.Service/DepartmentService";
 
 const defaultValues = {
@@ -57,7 +53,7 @@ const AddDepartment = () => {
       navigate("/Department");
     } catch (error) {
       toast.error(
-        error?.response?.data?.message || "خطا در برقراری ارتباط با سرور"
+        error?.response?.data?.message || "خطا در برقراری ارتباط با سرور",
       );
     }
   };
@@ -76,7 +72,7 @@ const AddDepartment = () => {
           <Row>
             <Col md="6" className="mb-1">
               <Label className="form-label fw-semibold" for="id">
-                شناسه عددی  <span className="text-danger">*</span>
+                شناسه عددی <span className="text-danger">*</span>
               </Label>
               <Controller
                 id="id"
@@ -119,7 +115,7 @@ const AddDepartment = () => {
 
             <Col md="6" className="mb-1">
               <Label className="form-label fw-semibold" for="buildingId">
-                شناسه ساختمان  <span className="text-danger">*</span>
+                شناسه ساختمان <span className="text-danger">*</span>
               </Label>
               <Controller
                 id="buildingId"
@@ -139,7 +135,10 @@ const AddDepartment = () => {
               )}
             </Col>
 
-            <Col xs="12" className="mt-2 pt-1 border-top d-flex gap-1 justify-content-end">
+            <Col
+              xs="12"
+              className="mt-2 pt-1 border-top d-flex gap-1 justify-content-end"
+            >
               <Button
                 type="button"
                 color="secondary"

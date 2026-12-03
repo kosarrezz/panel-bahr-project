@@ -1,4 +1,3 @@
-// ** Reactstrap Imports
 import {
   Row,
   Col,
@@ -14,11 +13,9 @@ import {
   Spinner,
 } from "reactstrap";
 
-// ** Third Party Components
 import { useForm, Controller } from "react-hook-form";
 import toast from "react-hot-toast";
 
-// ** Services
 import { AddTerms } from "../../services/Term.services/TermServices";
 import { getDepartments } from "../../services/Department.Service/DepartmentService";
 import { useState, useEffect } from "react";
