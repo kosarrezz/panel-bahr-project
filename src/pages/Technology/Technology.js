@@ -68,12 +68,7 @@ const Technology = () => {
 
 
   const columns = [
-    {
-      name: "شناسه",
-      selector: (row) => row.id,
-      sortable: true,
-      width: "320px",
-    },
+  
     {
       name: "نام تکنولوؤی",
       selector: (row) => row.techName || "بدون نام",

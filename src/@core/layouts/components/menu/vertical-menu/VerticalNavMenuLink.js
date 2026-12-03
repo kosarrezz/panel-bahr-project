@@ -1,18 +1,10 @@
-// ** React Imports
 import { NavLink } from "react-router-dom";
-
-// ** Third Party Components
 import classnames from "classnames";
 import { useTranslation } from "react-i18next";
-
-// ** Reactstrap Imports
 import { Badge } from "reactstrap";
 
 const VerticalNavMenuLink = ({ item, activeItem }) => {
-  // ** Conditional Link Tag, if item has newTab or externalLink props use <a> tag else use NavLink
   const LinkTag = item.externalLink ? "a" : NavLink;
-
-  // ** Hooks
   const { t } = useTranslation();
 
   return (
@@ -26,13 +18,13 @@ const VerticalNavMenuLink = ({ item, activeItem }) => {
       <LinkTag
         className="d-flex align-items-center"
         target={item.newTab ? "_blank" : undefined}
-        /*eslint-disable */
         {...(item.externalLink === true
           ? {
               href: item.navLink || "/",
             }
           : {
               to: item.navLink || "/",
+              end: true,
               className: ({ isActive }) => {
                 if (isActive && !item.disabled) {
                   return "d-flex align-items-center active";

@@ -24,3 +24,13 @@ export const getCourseReserveByIdApi = async (courseId) => {
     throw error;
   }
 };
+export const getCourseGroupsApi = async (params = {}) => {
+  const response = await http.get("/CourseGroup", {
+    params: {
+      PageNumber: 1,
+      RowsOfPage: 100, 
+      ...params,
+    },
+  });
+  return response.data;
+};

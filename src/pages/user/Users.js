@@ -215,7 +215,7 @@ const Users = () => {
   };
   return (
     <>
-      <UserStats reportData={dashboardReport} />
+      <UserStats reportData={dashboardReport}  />
 
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>

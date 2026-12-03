@@ -90,12 +90,7 @@ useEffect(() => {
   //محتوای توی جدولل
 
   const columns = [
-    {
-      name: "شناسه ",
-      width:"350px",
-      selector: (row) => row.id || "---",
-      sortable: true,
-    },
+
     {
       name: "نام سطح",
       selector: (row) => row.levelName || "---",

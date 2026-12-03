@@ -6,7 +6,8 @@ import toast from "react-hot-toast";
 import {
   getCourseReservesApi,
   sendReserveToCourseApi,
-  getCourseReserveByIdApi 
+  getCourseReserveByIdApi ,
+    getCourseGroupsApi
 } from "../../services/reserve/courseReserveService";
 import ReserveState from "../../pages/reserve/ReserveState"
 
@@ -28,7 +29,7 @@ const CourseReserve = () => {
     try {
       const data = await getCourseReservesApi({
         PageNumber: 1,
-        RowsOfPage: 30,
+        RowsOfPage: 100,
         Query: debouncedSearchTerm,
       });
 
@@ -48,25 +49,41 @@ const CourseReserve = () => {
     }
   };
 
-  const handleAcceptReserve = async (row) => {
-    try {
-      const payload = {
-        courseId: row.courseId,
-        courseGroupId: row.courseGroupId,
-        studentId: row.studentId,
-      };
-      const response = await sendReserveToCourseApi(payload);
+ const handleAcceptReserve = async (row) => {
+  try {
+    toast.loading("در حال بررسی گروه‌های دوره...", { id: "accept-toast" });
 
-      if (response?.success === false) {
-        throw new Error(response.message || "خطا در تایید رزرو");
-      }
-      toast.success("رزرو با موفقیت تایید شد و به دانشجو تبدیل شد");
-      fetchCourseReserves();
-    } catch (error) {
-      const errorMessage = error?.response?.data?.message ||   error.message ||      "خطا در انجام عملیات";
-      toast.error(errorMessage);
+    const groupRes = await getCourseGroupsApi({ RowsOfPage: 100 });
+        const groupList = groupRes?.courseGroupDtos || [];
+     const matchedGroup = groupList.find((g) => g.CourseId === row.courseId);
+
+    if (!matchedGroup) {
+      toast.error("هیچ گروهی برای این دوره یافت نشد! لطفاً ابتدا یک گروه تعریف کنید.", { id: "accept-toast" });
+      return;
     }
-  };
+        const selectedGroupId =  matchedGroup.groupId;
+
+    const payload = {
+      courseId: row.courseId,
+      courseGroupId: selectedGroupId,
+      studentId: row.studentId,
+    };
+
+    const response = await sendReserveToCourseApi(payload);
+
+    if (response?.success === false) {
+      throw new Error(response.message || "خطا در تایید رزرو");
+    }
+
+    toast.success("رزرو با موفقیت تایید شد و به دانشجو تبدیل شد", { id: "accept-toast" });
+    fetchCourseReserves(); 
+  } catch (error) {
+    const errorMessage =
+      error?.response?.data?.message || error.message || "خطا در انجام عملیات";
+    toast.error(errorMessage, { id: "accept-toast" });
+  }
+};
+
 
   //سرح
   useEffect(() => {

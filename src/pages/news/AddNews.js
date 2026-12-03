@@ -283,6 +283,32 @@ const AddNews = () => {
               )}
             </Col>
 
+  <Col md="6" className="mb-1">
+              <Label className="form-label" for="newsCategoryId">
+                نام نویسنده 
+                <span className="text-danger">* </span>
+              </Label>
+              <Controller
+                id="newsCategoryId"
+                control={control}
+                name="newsCategoryId"
+                rules={{ required: "لطفاً  نام نویسنده  را وارد کنید" }}
+                render={({ field }) => (
+                  <Input
+                    type="text"
+                    placeholder="نام نویسنده"
+                    invalid={errors.newsCategoryId && true}
+                    {...field}
+                  />
+                )}
+              />
+              {errors.newsCategoryId && (
+                <FormFeedback>{errors.newsCategoryId.message}</FormFeedback>
+              )}
+            </Col>
+
+           
+
             <Col md="6" className="mb-1">
               <Label className="form-label" for="imageFile">
                 تصویر خبر <span className="text-danger"></span>

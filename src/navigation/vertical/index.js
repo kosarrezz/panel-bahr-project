@@ -19,6 +19,7 @@ export default [
         title: "لیست دوره ها",
         icon: <Book   size={12} />,
         navLink: "/courses-page",
+        
       },
             {
         id: "courses-add",
