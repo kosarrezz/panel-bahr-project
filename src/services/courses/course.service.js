@@ -5,7 +5,7 @@ export const getCourseListApi = async (params) => {
     const response = await http.get("Course/CourseList", { params });
     return response.data;
   } catch (error) {
-    e.error("Error fetching course list:", error);
+    error("Error fetching course list:", error);
     throw error;
   }
 };
@@ -50,12 +50,44 @@ export const updateCourseApi = async (courseData) => {
   }
 };
 
-
 export const getCourseById = async (courseId) => {
   try {
-    const response = await http.get(`/Course/${courseId}`)
-    return response.data
+    const response = await http.get(`/Course/${courseId}`);
+    return response.data;
   } catch (error) {
-    throw error
+    throw error;
   }
+};
+export const getCourseReserveWithIdApi = async (courseId) => {
+  try {
+    const response = await http.get(`/CourseReserve/${courseId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching course reserves:", error);
+    throw error;
+  }
+};
+export const getCourseCommentsApi = async (courseId) => {
+  try {
+    const response = await http.get(`/Course/GetCourseCommnets/${courseId}`);
+    return response.data;
+  } catch (error) {
+    console.error("خطا در دریافت نظرات دوره:", error);
+    throw error;
+  }
+};
+
+export const getCourseGroupsApi = async (teacherId, courseId) => {
+  try {
+    const response = await http.get(
+      `/CourseGroup/GetCourseGroup?TeacherId=${teacherId}&CourseId=${courseId}`,
+    );
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+export const getCourseSocialGroupsApi = async () => {
+  const response = await http.get("/CourseSocialGroup");
+  return response.data;
 };

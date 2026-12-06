@@ -1,29 +1,72 @@
+import { useCallback, useEffect, useState } from "react";
 import { Card, CardBody, Badge, Spinner } from "reactstrap";
 import DataTable from "react-data-table-component";
-import { useState, useEffect } from "react";
 import { Search, Eye, Edit } from "react-feather";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { getUserListApi } from "../../services/user/user-services";
-import { useNavigate } from "react-router-dom";
-import { Modal, ModalHeader, ModalBody, ModalFooter, Button } from "reactstrap";
-import UserStats from "./UsersStats";
 import { getDashboardReportApi } from "../../services/report.service/reportservice";
+import UserStats from "./UsersStats";
+
+const customStyles = {
+  table: {
+    style: { backgroundColor: "transparent" },
+  },
+  tableWrapper: {
+    style: { backgroundColor: "transparent" },
+  },
+  headRow: {
+    style: {
+      backgroundColor: "transparent",
+      color: "#6e6b7b",
+      borderBottomColor: "#ebe9f1",
+    },
+  },
+  rows: {
+    style: {
+      backgroundColor: "transparent",
+      color: "#5e5873",
+      borderBottomColor: "#ebe9f1",
+    },
+    highlightOnHoverStyle: {
+      backgroundColor: "#f8f8f8",
+    },
+  },
+  pagination: {
+    style: {
+      backgroundColor: "transparent",
+      color: "#5e5873",
+      borderTopColor: "#ebe9f1",
+    },
+  },
+  progress: {
+    style: {
+      backgroundColor: "transparent",
+      color: "#d0d2d6",
+    },
+  },
+  noData: {
+    style: {
+      backgroundColor: "transparent",
+      color: "#b4b7bd",
+    },
+  },
+};
 
 const Users = () => {
   const navigate = useNavigate();
-  const [usersDetail, setUsersDetail] = useState(null);
-  const [searchTerm, setsearchTerm] = useState("");
-  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
 
+  const [users, setUsers] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const [users, setUsers] = useState([]);
-  const [isOpenDetail, setIsOpenDetail] = useState(false);
-
   const [dashboardReport, setDashboardReport] = useState(null);
-  const fetchUsers = async () => {
+
+  const fetchUsers = useCallback(async () => {
     setIsLoading(true);
     setHasError(false);
+
     try {
       const data = await getUserListApi({
         PageNumber: 1,
@@ -32,24 +75,27 @@ const Users = () => {
       });
 
       if (data?.success === false) {
-        throw new Error(data.message || "دریافت کاربر ها انجام نشد");
+        throw new Error(data.message || "دریافت کاربران انجام نشد");
       }
 
-      setUsers(data?.listUser ?? []);
+      setUsers(Array.isArray(data?.listUser) ? data.listUser : []);
     } catch (error) {
       setHasError(true);
-
-      const errorMessage =
-        error?.response?.data?.message || "خطا در دریافت کاربر ها";
-      toast.error(errorMessage);
+      setUsers([]);
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "خطا در دریافت کاربران",
+      );
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [debouncedSearchTerm]);
 
   useEffect(() => {
     fetchUsers();
-  }, [debouncedSearchTerm]);
+  }, [fetchUsers]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -57,19 +103,19 @@ const Users = () => {
 
     return () => clearTimeout(timer);
   }, [searchTerm]);
+
   useEffect(() => {
     const fetchReport = async () => {
       try {
-        const res = await getDashboardReportApi();
-        setDashboardReport(res);
-      } catch (err) {}
+        const report = await getDashboardReportApi();
+        setDashboardReport(report);
+      } catch (error) {
+        console.error("خطا در دریافت گزارش داشبورد:", error);
+      }
     };
+
     fetchReport();
   }, []);
-  const handleOpenDetail = (user) => {
-    setUsersDetail(user);
-    setIsOpenDetail(true);
-  };
 
   const columns = [
     {
@@ -99,9 +145,7 @@ const Users = () => {
               </div>
             )}
 
-            <div className="d-flex flex-column">
-              <span className="fw-bolder">{fullName}</span>
-            </div>
+            <span className="fw-bolder">{fullName}</span>
           </div>
         );
       },
@@ -113,7 +157,7 @@ const Users = () => {
       width: "280px",
     },
     {
-      name: "شماره تماس ",
+      name: "شماره تماس",
       selector: (row) => row.phoneNumber || "---",
       sortable: true,
       width: "190px",
@@ -127,7 +171,7 @@ const Users = () => {
       name: "وضعیت",
       cell: (row) => (
         <Badge color={row.active ? "light-success" : "light-danger"} pill>
-          {row.active ? "فعال" : "غیر فعال"}
+          {row.active ? "فعال" : "غیرفعال"}
         </Badge>
       ),
     },
@@ -148,7 +192,7 @@ const Users = () => {
             role="button"
             className="cursor-pointer text-primary mx-1"
             onClick={() => navigate(`/users/edit/${row.id}`)}
-            title=" ویرایش"
+            title="ویرایش"
           >
             <Edit size={17} />
           </span>
@@ -156,54 +200,7 @@ const Users = () => {
       ),
     },
   ];
-  const customStyles = {
-    table: {
-      style: {
-        backgroundColor: "transparent",
-      },
-    },
-    tableWrapper: {
-      style: {
-        backgroundColor: "transparent",
-      },
-    },
-    headRow: {
-      style: {
-        backgroundColor: "transparent",
-        color: "#6e6b7b",
-        borderBottomColor: "#ebe9f1",
-      },
-    },
-    rows: {
-      style: {
-        backgroundColor: "transparent",
-        color: "#5e5873",
-        borderBottomColor: "#ebe9f1",
-      },
-      highlightOnHoverStyle: {
-        backgroundColor: "#f8f8f8",
-      },
-    },
-    pagination: {
-      style: {
-        backgroundColor: "transparent",
-        color: "#5e5873",
-        borderTopColor: "#ebe9f1",
-      },
-    },
-    progress: {
-      style: {
-        backgroundColor: "transparent",
-        color: "#d0d2d6",
-      },
-    },
-    noData: {
-      style: {
-        backgroundColor: "transparent",
-        color: "#b4b7bd",
-      },
-    },
-  };
+
   return (
     <>
       <UserStats reportData={dashboardReport} />
@@ -211,32 +208,30 @@ const Users = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Users</h4>
-          <small className="text-muted"> Users Management </small>
+          <small className="text-muted">Users Management</small>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
-          <div
-            className="d-flex align-items-center bg-transparent border rounded-pill px-2"
-            style={{ width: "260px", borderColor: "#404656" }}
-          >
-            <span className="text-muted ps-1">
-              <Search size={16} />
-            </span>
-            <input
-              type="text"
-              className="form-control border-0 bg-transparent shadow-none text-body"
-              placeholder="جستجو کاربر..."
-              value={searchTerm}
-              onChange={(e) => setsearchTerm(e.target.value)}
-            />
-          </div>
+        <div
+          className="d-flex align-items-center bg-transparent border rounded-pill px-2"
+          style={{ width: "260px", borderColor: "#404656" }}
+        >
+          <span className="text-muted ps-1">
+            <Search size={16} />
+          </span>
+          <input
+            type="text"
+            className="form-control border-0 bg-transparent shadow-none text-body"
+            placeholder="جستجو کاربر..."
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+          />
         </div>
 
         <button
+          type="button"
           className="btn btn-primary text-nowrap"
           onClick={() => navigate("/users/add")}
         >
-          {" "}
           + Add Users
         </button>
       </div>
@@ -245,12 +240,11 @@ const Users = () => {
         <CardBody>
           <DataTable
             columns={columns}
+            data={users}
             className="react-dataTable"
             responsive
             noHeader
             pagination
-            data={users}
-            sortServer
             customStyles={customStyles}
             progressPending={isLoading}
             progressComponent={
@@ -259,14 +253,13 @@ const Users = () => {
                 style={{ minHeight: "300px" }}
               >
                 <Spinner color="primary" />
-                <span className="ms-1">در حال بارگذاری کاربرها...</span>
+                <span className="ms-1">در حال بارگذاری کاربران...</span>
               </div>
             }
             noDataComponent={
               hasError ? (
                 <div className="p-3 text-center">
-                  <div className="mb-2">دریافت کاربر با خطا مواجه شد.</div>
-
+                  <div className="mb-2">دریافت کاربران با خطا مواجه شد.</div>
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-primary"
@@ -285,4 +278,5 @@ const Users = () => {
     </>
   );
 };
+
 export default Users;

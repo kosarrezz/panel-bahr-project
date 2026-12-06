@@ -58,12 +58,6 @@ const Building = () => {
 
   const columns = [
     {
-      name: "شماره ساختمان",
-      minWidth: "290px",
-
-      selector: (row) => `${row.id}`,
-    },
-    {
       name: "نام ساختمان",
       selector: (row) => `${row.buildingName}`,
     },
@@ -73,19 +67,21 @@ const Building = () => {
     },
     {
       name: "عرض ساختمان",
-      minWidth: "220px",
+      minWidth: "170px",
 
       selector: (row) => `${row.latitude}`,
     },
     {
       name: "طول ساختمان",
-      minWidth: "220px",
+      minWidth: "170px",
 
       selector: (row) => `${row.longitude}`,
     },
 
     {
       name: "وضعیت",
+      minWidth: "70px",
+
       cell: (row) => (
         <Badge color={row.active ? "light-success" : "light-danger"} pill>
           {row.active ? "فعال" : "غیرفعال"}

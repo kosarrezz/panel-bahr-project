@@ -77,6 +77,15 @@ const CourseAssistanceList = () => {
 
     fetchReport();
   }, []);
+  const formatDate = (dateValue) => {
+    if (!dateValue) return "ثبت نشده";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) return "تاریخ نامعتبر";
+
+    return date.toLocaleDateString("fa-IR");
+  };
 
   const handleOpenDetail = (classList) => {
     setClassRoomDetail(classList);
@@ -102,6 +111,7 @@ const CourseAssistanceList = () => {
     {
       name: "تاریخ ثبت ",
       selector: (row) => row.inserDate || "---",
+      cell: (row) => formatDate(row.inserDate),
       sortable: true,
     },
 

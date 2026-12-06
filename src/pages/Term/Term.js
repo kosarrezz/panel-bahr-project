@@ -45,6 +45,16 @@ const Term = () => {
     fetchTerm();
   }, []);
 
+  const formatDate = (dateValue) => {
+    if (!dateValue) return "ثبت نشده";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) return "تاریخ نامعتبر";
+
+    return date.toLocaleDateString("fa-IR");
+  };
+
   const filteredTerm = Term.filter((item) => {
     const query = searchTerm.trim().toLowerCase();
     if (!query) return true;
@@ -68,29 +78,26 @@ const Term = () => {
 
   const columns = [
     {
-      name: "شناسه",
-      selector: (row) => row.id,
-      sortable: true,
-      width: "220px",
-    },
-    {
       name: "نام ترم",
       selector: (row) => row.termName || "بدون نام",
       sortable: true,
       minWidth: "200px",
     },
     {
-      name: "تاریخ شروع ",
-      selector: (row) => row.startDate || "ثبت نشده",
+      name: "تاریخ شروع",
+      selector: (row) => row.startDate || "",
+      cell: (row) => formatDate(row.startDate),
       sortable: true,
-      minWidth: "200px",
+      minWidth: "160px",
     },
     {
       name: "تاریخ پایان",
-      selector: (row) => row.endDate ?? "ثبت نشده",
+      selector: (row) => row.endDate || "",
+      cell: (row) => formatDate(row.endDate),
       sortable: true,
-      width: "220px",
+      width: "180px",
     },
+
     {
       name: "وضعیت",
       sortable: true,
@@ -292,11 +299,7 @@ const Term = () => {
                     <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
                       <span className="text-muted small">تاریخ شروع:</span>
                       <span className="fw-bolder text-dark" dir="ltr">
-                        {selectedTerm.startDate
-                          ? new Date(selectedTerm.startDate).toLocaleDateString(
-                              "fa-IR",
-                            )
-                          : "ثبت نشده"}
+                        {formatDate(selectedTerm.startDate)}
                       </span>
                     </div>
                   </div>
@@ -305,11 +308,7 @@ const Term = () => {
                     <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
                       <span className="text-muted small">تاریخ پایان:</span>
                       <span className="fw-bolder text-dark" dir="ltr">
-                        {selectedTerm.endDate
-                          ? new Date(selectedTerm.endDate).toLocaleDateString(
-                              "fa-IR",
-                            )
-                          : "ثبت نشده"}
+                        {formatDate(selectedTerm.endDate)}
                       </span>
                     </div>
                   </div>

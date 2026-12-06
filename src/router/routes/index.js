@@ -35,11 +35,13 @@ const Error = lazy(() => import("../../pages/Error"));
 const Sample = lazy(() => import("../../pages/Sample"));
 const AddCourse = lazy(() => import("../../pages/courses/AddCourse"));
 const EditCourse = lazy(() => import("../../pages/courses/EditCourse"));
-const DetailCourse = lazy(() => import("../../pages/courses/DetailCourses/DetailCourses"));
+const DetailCourse = lazy(() =>
+  import("../../pages/courses/DetailCourses/DetailCourses"),
+);
 const Users = lazy(() => import("../../pages/user/Users"));
 const AddUsers = lazy(() => import("../../pages/user/AddUsers"));
 const EditUsers = lazy(() => import("../../pages/user/EditUsers"));
-const DetailUser = lazy(() => import("../../pages/user/DetailUser/DetailUser") );
+const DetailUser = lazy(() => import("../../pages/user/DetailUser/DetailUser"));
 const News = lazy(() => import("../../pages/news/News"));
 const AddNews = lazy(() => import("../../pages/news/AddNews"));
 const EditNews = lazy(() => import("../../pages/news/EditNews"));
@@ -50,21 +52,40 @@ const EditBuilding = lazy(() => import("../../pages/Building/EditBuilding"));
 const ClassRoom = lazy(() => import("../../pages/ClassRoom/ClassRoom"));
 const AddClassRoom = lazy(() => import("../../pages/ClassRoom/AddClassRoom"));
 const EditClassRoom = lazy(() => import("../../pages/ClassRoom/EditClassRoom"));
-const CourseAssistanceList = lazy (() => import ("../../pages/CourseAssistance/CourseAssistanceList"))
-const AddCourseAssistance = lazy (() => import("../../pages/CourseAssistance/AddCourseAssistance"))
-const EditCourseAssistance = lazy (() => import("../../pages/CourseAssistance/EditCourseAssistance"))
-const CourseLevel = lazy (() => import("../../pages/courseLevel/CourseLevel"))
-const AddcourseLevel = lazy (() => import("../../pages/courseLevel/AddcourseLevel"))
-const  Department = lazy (() => import("../../pages/Department/Department"))
-const  AddDepartment = lazy (() => import("../../pages/Department/AddDepartment"))
-const  EditDepartment = lazy (() => import("../../pages/Department/EditDepartment"))
-const Term = lazy(() => import("../../pages/Term/Term"))
-const AddTerm = lazy(() => import("../../pages/Term/AddTerm"))
-const EditTerm = lazy(() => import("../../pages/Term/EditTerm"))
-const Technology = lazy(() => import("../../pages/Technology/Technology"))
-const AddTechnology = lazy(() => import("../../pages/Technology/AddTechnology"))
-const EditTechnology = lazy(() => import("../../pages/Technology/EditTechnology"))
-
+const CourseComment = lazy(() =>
+  import("../../pages/courseComment/courseComment"),
+);
+const NewsComment = lazy(() => import("../../pages/newsComment/NewsComment"));
+const CourseAssistanceList = lazy(() =>
+  import("../../pages/CourseAssistance/CourseAssistanceList"),
+);
+const AddCourseAssistance = lazy(() =>
+  import("../../pages/CourseAssistance/AddCourseAssistance"),
+);
+const EditCourseAssistance = lazy(() =>
+  import("../../pages/CourseAssistance/EditCourseAssistance"),
+);
+const CourseLevel = lazy(() => import("../../pages/courseLevel/CourseLevel"));
+const AddcourseLevel = lazy(() =>
+  import("../../pages/courseLevel/AddcourseLevel"),
+);
+const Department = lazy(() => import("../../pages/Department/Department"));
+const AddDepartment = lazy(() =>
+  import("../../pages/Department/AddDepartment"),
+);
+const EditDepartment = lazy(() =>
+  import("../../pages/Department/EditDepartment"),
+);
+const Term = lazy(() => import("../../pages/Term/Term"));
+const AddTerm = lazy(() => import("../../pages/Term/AddTerm"));
+const EditTerm = lazy(() => import("../../pages/Term/EditTerm"));
+const Technology = lazy(() => import("../../pages/Technology/Technology"));
+const AddTechnology = lazy(() =>
+  import("../../pages/Technology/AddTechnology"),
+);
+const EditTechnology = lazy(() =>
+  import("../../pages/Technology/EditTechnology"),
+);
 
 // ** Merge Routes   const AddCourse = lazy(() => import("../../pages/AddCourse"));
 
@@ -110,7 +131,7 @@ const Routes = [
     path: "/users/edit/:id",
     element: <EditUsers />,
   },
-    {
+  {
     path: "user/detail/:id",
     element: <DetailUser />,
   },
@@ -154,7 +175,7 @@ const Routes = [
     path: "/classRoom/edit/:id",
     element: <EditClassRoom />,
   },
-    {
+  {
     path: "/CourseAssistanceList",
     element: <CourseAssistanceList />,
   },
@@ -166,7 +187,7 @@ const Routes = [
     path: "/CourseAssistanceList/edit/:id",
     element: <EditCourseAssistance />,
   },
-   {
+  {
     path: "/courseLevel",
     element: <CourseLevel />,
   },
@@ -174,9 +195,9 @@ const Routes = [
     path: "/courseLevel/add",
     element: <AddcourseLevel />,
   },
-     {
+  {
     path: "/Department",
-    element: <Department/>,
+    element: <Department />,
   },
   {
     path: "/Department/add",
@@ -186,9 +207,9 @@ const Routes = [
     path: "/Department/edit/:id",
     element: <EditDepartment />,
   },
-       {
+  {
     path: "/Term",
-    element: <Term/>,
+    element: <Term />,
   },
   {
     path: "/Term/add",
@@ -198,9 +219,9 @@ const Routes = [
     path: "/Term/edit/:id",
     element: <EditTerm />,
   },
-       {
+  {
     path: "/Technology",
-    element: <Technology/>,
+    element: <Technology />,
   },
   {
     path: "/Technology/add",
@@ -210,7 +231,14 @@ const Routes = [
     path: "/Technology/edit/:id",
     element: <EditTechnology />,
   },
- 
+  {
+    path: "/CourseComment",
+    element: <CourseComment />,
+  },
+  {
+    path: "/NewsComment",
+    element: <NewsComment />,
+  },
   {
     path: "/login",
     element: <Login />,
