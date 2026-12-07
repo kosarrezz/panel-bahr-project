@@ -21,9 +21,9 @@ const News = () => {
   const [hasError, setHasError] = useState(false);
   const [News, setNews] = useState([]);
   const [isOpenDetail, setIsOpenDetail] = useState(false);
+  const [updatingNewsId, setUpdatingNewsId] = useState(null);
 
   const [dashboardReport, setDashboardReport] = useState(null);
-  const [totalRows, setTotalRows] = useState(0);
 
   const fetchNews = async () => {
     setIsLoading(true);
@@ -31,12 +31,11 @@ const News = () => {
     try {
       const data = await getNewsListApi({
         PageNumber: 1,
-        RowsOfPage: 100,
+        RowsOfPage: 300,
         SortingCol: "InsertDate",
         SortType: "DESC",
         Query: debouncedSearch,
       });
-
       if (data?.success === false) {
         throw new Error(data.message || "دریافت اخبار ها انجام نشد");
       }
@@ -52,10 +51,11 @@ const News = () => {
       setIsLoading(false);
     }
   };
-  سرح;
+
   useEffect(() => {
     fetchNews();
   }, [debouncedSearch]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchTerm);
@@ -83,29 +83,71 @@ const News = () => {
     };
     fetchReport();
   }, []);
+
   const handleOpenDetail = (news) => {
     setNewsDetail(news);
     setIsOpenDetail(true);
   };
-
   const handleToggleNewsStatus = async (newStatus, id) => {
+    if (updatingNewsId === id) return;
+
+    const oldNews = News.find((item) => item.id === id);
+    if (!oldNews) return;
+
+    setUpdatingNewsId(id);
+    setNews((currentNews) =>
+      currentNews.map((item) =>
+        item.id === id ? { ...item, active: newStatus } : item,
+      ),
+    );
+
     try {
-      const res = await activeAndDeactiveNewsApi(newStatus, id);
-      if (res.success) {
-        toast.success(
-          res.message || (newStatus ? "اخبار فعال شد" : "اخبار غیرفعال شد"),
-        );
-        await fetchNews();
-      } else {
-        toast.error(res.message || "خطا در غیرفعال کردن اخبار");
+      const res = await activeAndDeactiveNewsApi({
+        Active: newStatus,
+        Id: id,
+      });
+
+      if (res?.success === false) {
+        throw new Error(res.message || "تغییر وضعیت خبر انجام نشد");
       }
+
+      toast.success(newStatus ? "خبر فعال شد" : "خبر غیرفعال شد");
     } catch (error) {
-      const serverMessage = error?.response?.data?.message;
-      toast.error(serverMessage || "خطا در برقراری ارتباط با سرور");
+      setNews((currentNews) =>
+        currentNews.map((item) =>
+          item.id === id ? { ...item, active: oldNews.active } : item,
+        ),
+      );
+
+      toast.error(
+        error?.response?.data?.message ||
+          error.message ||
+          "خطا در تغییر وضعیت خبر",
+      );
+    } finally {
+      setUpdatingNewsId(null);
     }
   };
 
   const columns = [
+    {
+      name: "تصویر",
+      selector: (row) => row.currentImageAddress,
+      cell: (row) => (
+        <img
+          src={row.currentImageAddress || "مسیر_عکس_پیشفرض"}
+          alt="news"
+          style={{
+            width: "40px",
+            height: "40px",
+            objectFit: "cover",
+            borderRadius: "50%",
+          }}
+        />
+      ),
+      width: "90px",
+    },
+
     {
       name: "عنوان خبر",
       selector: (row) => row.title,
@@ -136,23 +178,21 @@ const News = () => {
       selector: (row) => row.insertDate,
       cell: (row) => formatDate(row.insertDate),
       sortable: true,
-      width: "205px",
+      width: "140px",
     },
     {
       name: "   تاریخ آپدیت ",
       selector: (row) => row.updateDate,
       cell: (row) => formatDate(row.updateDate),
       sortable: true,
-      width: "205px",
+      width: "140px",
     },
     {
       name: " نویسنده خبر ",
       selector: (row) => row.addUserFullName,
-
       sortable: true,
       width: "180px",
     },
-
     {
       name: "عملیات",
       minWidth: "110px",
@@ -166,7 +206,9 @@ const News = () => {
           <span
             role="button"
             className="cursor-pointer text-primary mx-1"
-            onClick={() => navigate(`/news/edit/${row.id}`)}
+            onClick={() => {
+              navigate(`/news/edit/${row.id}`);
+            }}
             title=" ویرایش"
           >
             <Edit size={17} />
@@ -276,7 +318,6 @@ const News = () => {
           className="btn btn-primary text-nowrap"
           onClick={() => navigate("/news/add")}
         >
-          {" "}
           + Add News
         </button>
       </div>
@@ -286,6 +327,7 @@ const News = () => {
           <DataTable
             className="react-dataTable"
             columns={columns}
+            keyField="id"
             responsive
             noHeader
             pagination
@@ -320,6 +362,7 @@ const News = () => {
               )
             }
           />
+
           <Modal
             isOpen={isOpenDetail}
             toggle={() => setIsOpenDetail(!isOpenDetail)}
@@ -463,4 +506,5 @@ const News = () => {
     </>
   );
 };
+
 export default News;

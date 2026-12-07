@@ -49,8 +49,8 @@ const Department = () => {
     const query = searchTerm.trim().toLowerCase();
     if (!query) return true;
 
-    const depName = ( item.name || "").toLowerCase();
-    const buildingName = (    item.building?.buildingName || ""  ).toLowerCase();
+    const depName = (item.name || "").toLowerCase();
+    const buildingName = (item.building?.buildingName || "").toLowerCase();
 
     return depName.includes(query) || buildingName.includes(query);
   });
@@ -77,14 +77,13 @@ const Department = () => {
     },
     {
       name: "نام دپارتمان",
-      selector: (row) =>  row.name || "بدون نام",
+      selector: (row) => row.name || "بدون نام",
       sortable: true,
       minWidth: "200px",
     },
     {
       name: "نام ساختمان",
-      selector: (row) =>
-         row.building?.buildingName || "ثبت نشده",
+      selector: (row) => row.building?.buildingName || "ثبت نشده",
       sortable: true,
       minWidth: "200px",
     },
@@ -228,6 +227,8 @@ const Department = () => {
             noHeader
             pagination
             data={filteredDepartments}
+            paginationPerPage={45}
+            paginationRowsPerPageOptions={[10, 20, 30, 50]}
             customStyles={customStyles}
             progressPending={isLoading}
             progressComponent={
@@ -327,16 +328,16 @@ const Department = () => {
                         pill
                         className="px-2 py-1"
                       >
-                        {selectedDepartment.building?.active ? "فعال" : "غیرفعال"}
+                        {selectedDepartment.building?.active
+                          ? "فعال"
+                          : "غیرفعال"}
                       </Badge>
                     </div>
                   </div>
 
                   <div className="col-md-6">
                     <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-                      <span className="text-muted small">
-                        شناسه مدیر :
-                      </span>
+                      <span className="text-muted small">شناسه مدیر :</span>
                       <span className="fw-bolder text-dark">
                         {selectedDepartment.managerId ?? "تعیین نشده"}
                       </span>
@@ -345,7 +346,9 @@ const Department = () => {
 
                   <div className="col-md-6">
                     <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-                      <span className="text-muted small">مختصات جغرافیایی:</span>
+                      <span className="text-muted small">
+                        مختصات جغرافیایی:
+                      </span>
                       <span className="fw-bolder text-dark small" dir="ltr">
                         {selectedDepartment.building?.latitude &&
                         selectedDepartment.building?.longitude
@@ -368,7 +371,6 @@ const Department = () => {
             </ModalBody>
 
             <ModalFooter className="d-flex justify-content-between">
-  
               <Button
                 color="primary"
                 size="sm"

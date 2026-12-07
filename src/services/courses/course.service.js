@@ -63,7 +63,6 @@ export const getCourseReserveWithIdApi = async (courseId) => {
     const response = await http.get(`/CourseReserve/${courseId}`);
     return response.data;
   } catch (error) {
-    console.error("Error fetching course reserves:", error);
     throw error;
   }
 };
@@ -72,7 +71,6 @@ export const getCourseCommentsApi = async (courseId) => {
     const response = await http.get(`/Course/GetCourseCommnets/${courseId}`);
     return response.data;
   } catch (error) {
-    console.error("خطا در دریافت نظرات دوره:", error);
     throw error;
   }
 };
@@ -90,4 +88,9 @@ export const getCourseGroupsApi = async (teacherId, courseId) => {
 export const getCourseSocialGroupsApi = async () => {
   const response = await http.get("/CourseSocialGroup");
   return response.data;
+};
+export const setCourseRatingApi = async (courseId, rateNumber) => {
+  return await http.post(
+    `/Course/SetCourseRating?CourseId=${courseId}&RateNumber=${rateNumber}`,
+  );
 };

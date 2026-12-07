@@ -140,7 +140,6 @@ const CourseComment = () => {
       handleCloseReplyModal();
     } catch (error) {
       toast.error("خطا در ارسال پاسخ، لطفاً دوباره تلاش کنید");
-      console.error("Reply error:", error);
     } finally {
       setReplyLoading(false);
     }

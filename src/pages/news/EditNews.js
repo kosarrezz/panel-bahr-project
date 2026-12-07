@@ -51,21 +51,31 @@ const EditNews = () => {
 
     const fetchNewsForEdit = async () => {
       try {
-        const response = await getNewsListApi();
-        const newsList = Array.isArray(response) ? response : response?.news;
+        const response = await getNewsListApi({
+          PageNumber: 1,
+          RowsOfPage: 250,
+        });
+
+        const payload = response?.data ?? response;
+
+        const newsList = Array.isArray(payload)
+          ? payload
+          : payload?.news ?? payload?.news?.news;
 
         if (!Array.isArray(newsList)) {
           throw new Error("ساختار لیست خبرها مشخص نیست");
         }
 
         const foundNews = newsList.find(
-          (item) => String(item.id) === String(id)
+          (item) => String(item.id) === String(id),
         );
+
         if (!foundNews) {
           throw new Error("خبر موردنظر در لیست پیدا نشد");
         }
 
         setEditingNews(foundNews);
+
         reset({
           title: foundNews.title ?? "",
           googleTitle: foundNews.googleTitle ?? "",
@@ -76,7 +86,11 @@ const EditNews = () => {
           newsCategoryId: foundNews.newsCatregoryId ?? "",
         });
       } catch (error) {
-        toast.error(error.message);
+        toast.error(
+          error?.response?.data?.message ||
+            error.message ||
+            "خطا در دریافت اطلاعات خبر",
+        );
       }
     };
 
@@ -84,30 +98,38 @@ const EditNews = () => {
   }, [id, reset]);
 
   const onSubmit = async (data) => {
-    const payload = {
-      id: id,
-      title: data.title,
-      googleTitle: data.googleTitle,
-      googleDescribe: data.googleDescribe,
-      miniDescribe: data.miniDescribe,
-      keyword: data.keyword,
-      describe: data.describe,
-      newsCategoryId: data.newsCategoryId,
-      isSlider: editingNews?.isSlider ?? false,
-    };
+    if (!editingNews) {
+      toast.error("اطلاعات خبر هنوز دریافت نشده است");
+      return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("Id", id);
+    formData.append("SlideNumber", String(editingNews.slideNumber ?? 1));
+    formData.append("Active", String(editingNews.active ?? true));
+    formData.append("Title", data.title);
+    formData.append("GoogleTitle", data.googleTitle);
+    formData.append("GoogleDescribe", data.googleDescribe);
+    formData.append("MiniDescribe", data.miniDescribe);
+    formData.append("Describe", data.describe);
+    formData.append("Keyword", data.keyword);
+    formData.append("NewsCatregoryId", data.newsCategoryId);
+    formData.append("IsSlider", String(editingNews.isSlider ?? false));
 
     try {
-      const result = await updateNewsApi(payload);
+      const result = await updateNewsApi(formData);
+      const response = result?.data ?? result;
 
-      if (result.success === true) {
-        toast.success(result.message || "اخبار با موفقیت ویرایش شد");
+      if (response?.success === true) {
+        toast.success(response.message || "خبر با موفقیت ویرایش شد");
         navigate("/news");
       } else {
-        toast.error(result.message || "خطا در ویرایش خبر");
+        toast.error(response?.message || "خطا در ویرایش خبر");
       }
     } catch (error) {
       toast.error(
-        error?.response?.data?.message || "خطا در برقراری ارتباط با سرور"
+        error?.response?.data?.message || "خطا در برقراری ارتباط با سرور",
       );
     }
   };
@@ -136,12 +158,12 @@ const EditNews = () => {
                   عنوان خبر <span className="text-danger">*</span>
                 </Label>
                 <Controller
-                  id="title"
                   control={control}
                   name="title"
                   rules={{ required: "لطفاً عنوان خبر را وارد کنید" }}
                   render={({ field }) => (
                     <Input
+                      id="title"
                       placeholder="عنوان خبر"
                       invalid={Boolean(errors.title)}
                       {...field}
@@ -149,7 +171,9 @@ const EditNews = () => {
                   )}
                 />
                 {errors.title && (
-                  <FormFeedback>{errors.title.message}</FormFeedback>
+                  <FormFeedback className="d-block">
+                    {errors.title.message}
+                  </FormFeedback>
                 )}
               </Col>
 
@@ -158,12 +182,12 @@ const EditNews = () => {
                   عنوان دوم <span className="text-danger">*</span>
                 </Label>
                 <Controller
-                  id="googleTitle"
                   control={control}
                   name="googleTitle"
                   rules={{ required: "لطفاً عنوان دوم خبر را وارد کنید" }}
                   render={({ field }) => (
                     <Input
+                      id="googleTitle"
                       placeholder="عنوان دوم"
                       invalid={Boolean(errors.googleTitle)}
                       {...field}
@@ -171,7 +195,9 @@ const EditNews = () => {
                   )}
                 />
                 {errors.googleTitle && (
-                  <FormFeedback>{errors.googleTitle.message}</FormFeedback>
+                  <FormFeedback className="d-block">
+                    {errors.googleTitle.message}
+                  </FormFeedback>
                 )}
               </Col>
 
@@ -180,13 +206,12 @@ const EditNews = () => {
                   توضیحات کوتاه <span className="text-danger">*</span>
                 </Label>
                 <Controller
-                  id="miniDescribe"
                   control={control}
                   name="miniDescribe"
                   rules={{ required: "لطفاً توضیحات کوتاه را وارد کنید" }}
                   render={({ field }) => (
                     <Input
-                      type="text"
+                      id="miniDescribe"
                       placeholder="توضیحات کوتاه"
                       invalid={Boolean(errors.miniDescribe)}
                       {...field}
@@ -194,7 +219,9 @@ const EditNews = () => {
                   )}
                 />
                 {errors.miniDescribe && (
-                  <FormFeedback>{errors.miniDescribe.message}</FormFeedback>
+                  <FormFeedback className="d-block">
+                    {errors.miniDescribe.message}
+                  </FormFeedback>
                 )}
               </Col>
 
@@ -203,13 +230,12 @@ const EditNews = () => {
                   توضیحات تکمیلی <span className="text-danger">*</span>
                 </Label>
                 <Controller
-                  id="googleDescribe"
                   control={control}
                   name="googleDescribe"
                   rules={{ required: "لطفاً توضیحات تکمیلی را وارد کنید" }}
                   render={({ field }) => (
                     <Input
-                      type="text"
+                      id="googleDescribe"
                       placeholder="توضیحات تکمیلی"
                       invalid={Boolean(errors.googleDescribe)}
                       {...field}
@@ -217,7 +243,9 @@ const EditNews = () => {
                   )}
                 />
                 {errors.googleDescribe && (
-                  <FormFeedback>{errors.googleDescribe.message}</FormFeedback>
+                  <FormFeedback className="d-block">
+                    {errors.googleDescribe.message}
+                  </FormFeedback>
                 )}
               </Col>
 
@@ -226,13 +254,14 @@ const EditNews = () => {
                   توضیحات اصلی <span className="text-danger">*</span>
                 </Label>
                 <Controller
-                  id="describe"
                   control={control}
                   name="describe"
                   rules={{ required: "لطفاً توضیحات اصلی را وارد کنید" }}
                   render={({ field }) => (
                     <Input
-                      type="text"
+                      id="describe"
+                      type="textarea"
+                      rows="5"
                       placeholder="توضیحات اصلی"
                       invalid={Boolean(errors.describe)}
                       {...field}
@@ -240,7 +269,9 @@ const EditNews = () => {
                   )}
                 />
                 {errors.describe && (
-                  <FormFeedback>{errors.describe.message}</FormFeedback>
+                  <FormFeedback className="d-block">
+                    {errors.describe.message}
+                  </FormFeedback>
                 )}
               </Col>
 
@@ -249,13 +280,12 @@ const EditNews = () => {
                   کلمات کلیدی <span className="text-danger">*</span>
                 </Label>
                 <Controller
-                  id="keyword"
                   control={control}
                   name="keyword"
                   rules={{ required: "لطفاً کلمات کلیدی را وارد کنید" }}
                   render={({ field }) => (
                     <Input
-                      type="text"
+                      id="keyword"
                       placeholder="کلمات کلیدی"
                       invalid={Boolean(errors.keyword)}
                       {...field}
@@ -263,7 +293,9 @@ const EditNews = () => {
                   )}
                 />
                 {errors.keyword && (
-                  <FormFeedback>{errors.keyword.message}</FormFeedback>
+                  <FormFeedback className="d-block">
+                    {errors.keyword.message}
+                  </FormFeedback>
                 )}
               </Col>
 
@@ -272,13 +304,12 @@ const EditNews = () => {
                   دسته‌بندی خبر <span className="text-danger">*</span>
                 </Label>
                 <Controller
-                  id="newsCategoryId"
                   control={control}
                   name="newsCategoryId"
                   rules={{ required: "لطفاً دسته‌بندی را وارد کنید" }}
                   render={({ field }) => (
                     <Input
-                      type="text"
+                      id="newsCategoryId"
                       placeholder="شناسه دسته‌بندی"
                       invalid={Boolean(errors.newsCategoryId)}
                       {...field}
@@ -286,7 +317,9 @@ const EditNews = () => {
                   )}
                 />
                 {errors.newsCategoryId && (
-                  <FormFeedback>{errors.newsCategoryId.message}</FormFeedback>
+                  <FormFeedback className="d-block">
+                    {errors.newsCategoryId.message}
+                  </FormFeedback>
                 )}
               </Col>
             </Row>
@@ -305,9 +338,9 @@ const EditNews = () => {
               <Button
                 type="submit"
                 color="primary"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !editingNews}
               >
-                ذخیره تغییرات
+                {isSubmitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
               </Button>
             </div>
           </Form>

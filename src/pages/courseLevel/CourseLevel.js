@@ -1,53 +1,75 @@
 import {
+  Button,
   Card,
   CardBody,
-  Spinner,
+  Form,
+  FormFeedback,
+  Input,
+  Label,
   Modal,
-  ModalHeader,
   ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Spinner,
 } from "reactstrap";
 import DataTable from "react-data-table-component";
-import { useState, useEffect } from "react";
-import { Search, Eye } from "react-feather";
+import { useCallback, useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Eye, Search } from "react-feather";
 import toast from "react-hot-toast";
-import { getcourseLevel } from "../../services/CourseLevelService/CourseLevelService";
-import { useNavigate } from "react-router-dom";
+import {
+  createCourseLevel,
+  getcourseLevel,
+} from "../../services/CourseLevelService/CourseLevelService";
 
 const CourseLevel = () => {
-  const navigate = useNavigate();
-  const [CourseLevelDetail, setCourseLevelDetail] = useState(null);
-  const [searchTerm, setsearchTerm] = useState("");
+  const [courseLevelDetail, setCourseLevelDetail] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const [levelsList, setlevelsList] = useState([]);
+  const [levelsList, setLevelsList] = useState([]);
   const [isOpenDetail, setIsOpenDetail] = useState(false);
+  const [isOpenAdd, setIsOpenAdd] = useState(false);
 
-  const fetchLevels = async () => {
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: { levelName: "" },
+    mode: "onChange",
+  });
+
+  const fetchLevels = useCallback(async () => {
     setIsLoading(true);
     setHasError(false);
+
     try {
       const data = await getcourseLevel();
 
       if (data?.success === false) {
-        throw new Error(data.message || "دریافت  لیست سطح ها انجام نشد");
+        throw new Error(data.message || "دریافت لیست سطح‌ها انجام نشد");
       }
 
-      setlevelsList(Array.isArray(data) ? data : []);
+      setLevelsList(Array.isArray(data) ? data : []);
     } catch (error) {
       setHasError(true);
-
-      const errorMessage =
-        error?.response?.data?.message || "خطا در دریافت  لیست سطح ها";
-      toast.error(errorMessage);
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "خطا در دریافت لیست سطح‌ها",
+      );
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchLevels();
-  }, []);
+  }, [fetchLevels]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
@@ -56,14 +78,43 @@ const CourseLevel = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const filteredList = levelsList.filter((item) => {
-    const search = debouncedSearchTerm.toLowerCase();
-    return item.levelName?.toLowerCase().includes(search);
-  });
+  const filteredList = levelsList.filter((level) =>
+    level.levelName?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()),
+  );
 
   const handleOpenDetail = (level) => {
     setCourseLevelDetail(level);
     setIsOpenDetail(true);
+  };
+
+  const toggleDetail = () => {
+    setIsOpenDetail((isOpen) => !isOpen);
+  };
+
+  const closeAddModal = () => {
+    reset();
+    setIsOpenAdd(false);
+  };
+
+  const onSubmit = async ({ levelName }) => {
+    try {
+      const response = await createCourseLevel({
+        id: crypto.randomUUID(),
+        levelName: levelName.trim(),
+      });
+
+      if (response.data?.success === false) {
+        toast.error(response.data.message || "خطا در ثبت سطح دوره");
+        return;
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "خطا در ثبت سطح دوره");
+      return;
+    }
+
+    closeAddModal();
+    toast.success("سطح دوره با موفقیت اضافه شد");
+    await fetchLevels();
   };
 
   const columns = [
@@ -73,11 +124,10 @@ const CourseLevel = () => {
       sortable: true,
     },
     {
-      name: " آیکون  ",
+      name: "آیکون",
       selector: (row) => row.iconAddress || "---",
       sortable: true,
     },
-
     {
       name: "عملیات",
       cell: (row) => (
@@ -94,6 +144,7 @@ const CourseLevel = () => {
       ),
     },
   ];
+
   const customStyles = {
     table: {
       style: {
@@ -142,12 +193,13 @@ const CourseLevel = () => {
       },
     },
   };
+
   return (
     <>
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Course Level</h4>
-          <small className="text-muted"> Course Level Management </small>
+          <small className="text-muted">Course Level Management</small>
         </div>
 
         <div className="d-flex align-items-center gap-2">
@@ -161,18 +213,18 @@ const CourseLevel = () => {
             <input
               type="text"
               className="form-control border-0 bg-transparent shadow-none text-body"
-              placeholder="جستجو سطح ها ..."
+              placeholder="جستجو سطح‌ها..."
               value={searchTerm}
-              onChange={(e) => setsearchTerm(e.target.value)}
+              onChange={(event) => setSearchTerm(event.target.value)}
             />
           </div>
         </div>
 
         <button
+          type="button"
           className="btn btn-primary text-nowrap"
-          onClick={() => navigate("/courseLevel/add")}
+          onClick={() => setIsOpenAdd(true)}
         >
-          {" "}
           + Add Course Level
         </button>
       </div>
@@ -195,14 +247,13 @@ const CourseLevel = () => {
                 style={{ minHeight: "300px" }}
               >
                 <Spinner color="primary" />
-                <span className="ms-1">در حال بارگذاری لیست سطح ها...</span>
+                <span className="ms-1">در حال بارگذاری لیست سطح‌ها...</span>
               </div>
             }
             noDataComponent={
               hasError ? (
                 <div className="p-3 text-center">
                   <div className="mb-2">دریافت لیست سطح با خطا مواجه شد.</div>
-
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-primary"
@@ -216,44 +267,102 @@ const CourseLevel = () => {
               )
             }
           />
-          <Modal
-            isOpen={isOpenDetail}
-            toggle={() => setIsOpenDetail(!isOpenDetail)}
-            className="modal-dialog-centered modal-lg"
-          >
-            <ModalHeader
-              toggle={() => setIsOpenDetail(!isOpenDetail)}
-              className="bg-primary text-white"
-            >
-              جزئیات سطح
-            </ModalHeader>
-
-            <ModalBody>
-              {CourseLevelDetail ? (
-                <div className="row gy-2">
-                  <div className="col-md-6">
-                    <span className="fw-bold">شناسه : </span>
-                    <span>{CourseLevelDetail.id || "ثبت نشده"}</span>
-                  </div>
-
-                  <div className="col-md-6">
-                    <span className="fw-bold">نام سطح: </span>
-                    <span>{CourseLevelDetail.levelName || "ثبت نشده"}</span>
-                  </div>
-
-                  <div className="col-md-6">
-                    <span className="fw-bold"> آیکون :</span>
-                    <span>{CourseLevelDetail.iconAddress || "ثبت نشده"}</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center p-3">اطلاعاتی یافت نشد</div>
-              )}
-            </ModalBody>
-          </Modal>
         </CardBody>
       </Card>
+
+      <Modal
+        isOpen={isOpenAdd}
+        toggle={isSubmitting ? undefined : closeAddModal}
+        backdrop={isSubmitting ? "static" : true}
+        keyboard={!isSubmitting}
+        centered
+      >
+        <Form onSubmit={handleSubmit(onSubmit)}>
+          <ModalHeader toggle={isSubmitting ? undefined : closeAddModal}>
+            افزودن سطح دوره
+          </ModalHeader>
+
+          <ModalBody>
+            <Label className="form-label" for="levelName">
+              نام سطح دوره <span className="text-danger">*</span>
+            </Label>
+
+            <Controller
+              name="levelName"
+              control={control}
+              rules={{
+                validate: (value) =>
+                  !!value.trim() || "لطفاً نام سطح را وارد کنید",
+              }}
+              render={({ field: { ref, ...field } }) => (
+                <Input
+                  {...field}
+                  id="levelName"
+                  type="text"
+                  innerRef={ref}
+                  placeholder="نام سطح دوره"
+                  invalid={!!errors.levelName}
+                  disabled={isSubmitting}
+                />
+              )}
+            />
+
+            {errors.levelName && (
+              <FormFeedback>{errors.levelName.message}</FormFeedback>
+            )}
+          </ModalBody>
+
+          <ModalFooter>
+            <Button type="submit" color="primary" disabled={isSubmitting}>
+              {isSubmitting ? "در حال ثبت..." : "ثبت سطح دوره"}
+            </Button>
+            <Button
+              type="button"
+              color="secondary"
+              outline
+              onClick={closeAddModal}
+              disabled={isSubmitting}
+            >
+              انصراف
+            </Button>
+          </ModalFooter>
+        </Form>
+      </Modal>
+
+      <Modal
+        isOpen={isOpenDetail}
+        toggle={toggleDetail}
+        className="modal-dialog-centered modal-lg"
+      >
+        <ModalHeader toggle={toggleDetail} className="bg-primary text-white">
+          جزئیات سطح
+        </ModalHeader>
+
+        <ModalBody>
+          {courseLevelDetail ? (
+            <div className="row gy-2">
+              <div className="col-md-6">
+                <span className="fw-bold">شناسه: </span>
+                <span>{courseLevelDetail.id || "ثبت نشده"}</span>
+              </div>
+
+              <div className="col-md-6">
+                <span className="fw-bold">نام سطح: </span>
+                <span>{courseLevelDetail.levelName || "ثبت نشده"}</span>
+              </div>
+
+              <div className="col-md-6">
+                <span className="fw-bold">آیکون: </span>
+                <span>{courseLevelDetail.iconAddress || "ثبت نشده"}</span>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center p-3">اطلاعاتی یافت نشد</div>
+          )}
+        </ModalBody>
+      </Modal>
     </>
   );
 };
+
 export default CourseLevel;

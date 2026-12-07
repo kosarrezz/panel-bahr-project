@@ -5,26 +5,17 @@ export const getNewsListApi = async (params) => {
   return response.data;
 };
 
-export const activeAndDeactiveNewsApi = async (active, id) => {
+export const activeAndDeactiveNewsApi = async ({ Active, Id }) => {
   const formData = new FormData();
-  formData.append("Active", active);
-  formData.append("Id", id);
+  formData.append("Active", String(Active));
+  formData.append("Id", Id);
 
   const response = await http.put("/News/ActiveDeactiveNews", formData);
+
   return response.data;
 };
 
-export const createNewsApi = async (newsData) => {
-  const formData = new FormData();
-
-  formData.append("Title", newsData.title);
-  formData.append("GoogleTitle", newsData.googleTitle);
-  formData.append("MiniDescribe", newsData.miniDescribe);
-  formData.append("Describe", newsData.describe);
-  formData.append("Keyword", newsData.keyword);
-  formData.append("GoogleDescribe", newsData.googleDescribe);
-  formData.append("NewsCatregoryId", newsData.newsCategoryId);
-
+export const createNewsApi = async (formData) => {
   const response = await http.post("/News/CreateNews", formData);
   return response.data;
 };
@@ -34,19 +25,7 @@ export const getNewsCategoryListApi = async () => {
   return response.data;
 };
 
-export const updateNewsApi = async (newsData) => {
-  const formData = new FormData();
-
-  formData.append("Id", newsData.id);
-  formData.append("Title", newsData.title);
-  formData.append("GoogleTitle", newsData.googleTitle);
-  formData.append("MiniDescribe", newsData.miniDescribe);
-  formData.append("Describe", newsData.describe);
-  formData.append("Keyword", newsData.keyword);
-  formData.append("GoogleDescribe", newsData.googleDescribe);
-  formData.append("NewsCatregoryId", newsData.newsCategoryId);
-  formData.append("IsSlider", String(!!newsData.isSlider));
-
+export const updateNewsApi = async (formData) => {
   const response = await http.put("/News/UpdateNews", formData);
   return response.data;
 };

@@ -5,7 +5,6 @@ export const getAdminNewsList = async () => {
     const response = await http.get("/News/GetAdminNewsList");
     return response.data;
   } catch (error) {
-    console.error("Error fetching news list:", error);
     return null;
   }
 };

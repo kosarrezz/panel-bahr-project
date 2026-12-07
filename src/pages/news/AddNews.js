@@ -1,3 +1,7 @@
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 import {
   Row,
   Col,
@@ -11,74 +15,63 @@ import {
   CardBody,
   FormFeedback,
 } from "reactstrap";
-
-import { useForm, Controller } from "react-hook-form";
-import toast from "react-hot-toast";
 import {
   createNewsApi,
   getNewsCategoryListApi,
 } from "../../services/news-services/news-services";
-import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
-import "@styles/react/libs/react-select/_react-select.scss";
 
 const defaultValues = {
   title: "",
   googleTitle: "",
   googleDescribe: "",
+  keyword: "",
+  newsCategoryId: "",
   miniDescribe: "",
   describe: "",
-  keyword: "",
-  imageFile: null,
-  newsCategoryId: "",
 };
 
 const AddNews = () => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
 
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({ defaultValues, mode: "onChange" });
+
   useEffect(() => {
     const getCategories = async () => {
       try {
         const result = await getNewsCategoryListApi();
         setCategories(result);
-      } catch (error) {}
+      } catch {
+        toast.error("دریافت دسته‌بندی‌های خبر ناموفق بود");
+      }
     };
 
     getCategories();
   }, []);
 
-  const {
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors },
-  } = useForm({
-    defaultValues,
-    mode: "onChange",
-  });
-
   const onSubmit = async (data) => {
-    const newsData = {
-      title: data.title,
-      googleTitle: data.googleTitle,
-      googleDescribe: data.googleDescribe,
-      miniDescribe: data.miniDescribe,
-      describe: data.describe,
-      keyword: data.keyword,
-      imageFile: data.imageFile,
-      newsCategoryId: data.newsCategoryId,
-    };
+    const formData = new FormData();
+    formData.append("Title", data.title);
+    formData.append("GoogleTitle", data.googleTitle);
+    formData.append("MiniDescribe", data.miniDescribe);
+    formData.append("Describe", data.describe);
+    formData.append("Keyword", data.keyword);
+    formData.append("GoogleDescribe", data.googleDescribe);
+    formData.append("NewsCatregoryId", data.newsCategoryId);
 
     try {
-      const result = await createNewsApi(newsData);
+      const result = await createNewsApi(formData);
 
       if (result?.success) {
-        toast.success(result?.message || "اخبار با موفقیت ایجاد شد");
-        reset(defaultValues);
+        toast.success(result.message || "خبر با موفقیت ثبت شد");
         navigate("/news");
       } else {
-        toast.error(result?.message || "خطا در ثبت اخبار");
+        toast.error(result?.message || "خطا در ثبت خبر");
       }
     } catch (error) {
       toast.error(
@@ -88,7 +81,7 @@ const AddNews = () => {
   };
 
   const onError = () => {
-    toast.error("لطفاً تمام فیلدهای الزامی را به درستی تکمیل کنید");
+    toast.error("لطفاً فیلدهای الزامی را تکمیل کنید");
   };
 
   return (
@@ -101,19 +94,19 @@ const AddNews = () => {
           <Row>
             <Col md="6" className="mb-1">
               <Label className="form-label" for="title">
-                نام خبر
-                <span className="text-danger">*</span>
+                نام خبر <span className="text-danger">*</span>
               </Label>
               <Controller
-                id="title"
-                control={control}
                 name="title"
-                rules={{ required: "لطفاً نام  خبر را وارد کنید" }}
-                render={({ field }) => (
+                control={control}
+                rules={{ required: "لطفاً نام خبر را وارد کنید" }}
+                render={({ field: { ref, ...field } }) => (
                   <Input
-                    placeholder=" نام  خبر"
-                    invalid={errors.title && true}
                     {...field}
+                    id="title"
+                    innerRef={ref}
+                    placeholder="نام خبر"
+                    invalid={Boolean(errors.title)}
                   />
                 )}
               />
@@ -121,21 +114,22 @@ const AddNews = () => {
                 <FormFeedback>{errors.title.message}</FormFeedback>
               )}
             </Col>
+
             <Col md="6" className="mb-1">
               <Label className="form-label" for="googleTitle">
-                عنوان اول
-                <span className="text-danger">*</span>
+                عنوان اول <span className="text-danger">*</span>
               </Label>
               <Controller
-                id="googleTitle"
-                control={control}
                 name="googleTitle"
-                rules={{ required: "لطفاً عنوان اول   را وارد کنید" }}
-                render={({ field }) => (
+                control={control}
+                rules={{ required: "لطفاً عنوان اول را وارد کنید" }}
+                render={({ field: { ref, ...field } }) => (
                   <Input
-                    placeholder=" عنوان اول"
-                    invalid={errors.googleTitle && true}
                     {...field}
+                    id="googleTitle"
+                    innerRef={ref}
+                    placeholder="عنوان اول"
+                    invalid={Boolean(errors.googleTitle)}
                   />
                 )}
               />
@@ -146,22 +140,19 @@ const AddNews = () => {
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="googleDescribe">
-                عنوان دوم
-                <span className="text-danger">* </span>
+                عنوان دوم <span className="text-danger">*</span>
               </Label>
               <Controller
-                id="googleDescribe"
-                control={control}
                 name="googleDescribe"
-                rules={{
-                  required: "لطفاً عنوان دوم  را وارد کنید",
-                }}
-                render={({ field }) => (
+                control={control}
+                rules={{ required: "لطفاً عنوان دوم را وارد کنید" }}
+                render={({ field: { ref, ...field } }) => (
                   <Input
-                    type="text"
-                    placeholder="عنوان دوم"
-                    invalid={errors.googleDescribe && true}
                     {...field}
+                    id="googleDescribe"
+                    innerRef={ref}
+                    placeholder="عنوان دوم"
+                    invalid={Boolean(errors.googleDescribe)}
                   />
                 )}
               />
@@ -172,20 +163,19 @@ const AddNews = () => {
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="keyword">
-                کلمات کلیدی
-                <span className="text-danger">* </span>
+                کلمات کلیدی <span className="text-danger">*</span>
               </Label>
               <Controller
-                id="keyword"
-                control={control}
                 name="keyword"
-                rules={{ required: "لطفاً  کلمات کلیدی  را وارد کنید" }}
-                render={({ field }) => (
+                control={control}
+                rules={{ required: "لطفاً کلمات کلیدی را وارد کنید" }}
+                render={({ field: { ref, ...field } }) => (
                   <Input
-                    type="text"
-                    placeholder="keyword "
-                    invalid={errors.keyword && true}
                     {...field}
+                    id="keyword"
+                    innerRef={ref}
+                    placeholder="کلمات کلیدی"
+                    invalid={Boolean(errors.keyword)}
                   />
                 )}
               />
@@ -196,18 +186,18 @@ const AddNews = () => {
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="newsCategoryId">
-                دسته بندی خبر
-                <span className="text-danger">* </span>
+                دسته‌بندی خبر <span className="text-danger">*</span>
               </Label>
               <Controller
-                id="newsCategoryId"
-                control={control}
                 name="newsCategoryId"
+                control={control}
                 rules={{ required: "لطفاً دسته‌بندی خبر را انتخاب کنید" }}
-                render={({ field }) => (
+                render={({ field: { ref, ...field } }) => (
                   <Input
-                    type="select"
                     {...field}
+                    id="newsCategoryId"
+                    innerRef={ref}
+                    type="select"
                     invalid={Boolean(errors.newsCategoryId)}
                   >
                     <option value="">انتخاب دسته‌بندی</option>
@@ -226,22 +216,19 @@ const AddNews = () => {
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="miniDescribe">
-                توضیحات کوتاه
-                <span className="text-danger">* </span>
+                توضیحات کوتاه <span className="text-danger">*</span>
               </Label>
               <Controller
-                id="miniDescribe"
-                control={control}
                 name="miniDescribe"
-                rules={{
-                  required: "لطفاً توضیحات کوتاه را وارد کنید",
-                }}
-                render={({ field }) => (
+                control={control}
+                rules={{ required: "لطفاً توضیحات کوتاه را وارد کنید" }}
+                render={({ field: { ref, ...field } }) => (
                   <Input
-                    type="text"
-                    placeholder="توضیحات کوتاه"
-                    invalid={errors.miniDescribe && true}
                     {...field}
+                    id="miniDescribe"
+                    innerRef={ref}
+                    placeholder="توضیحات کوتاه"
+                    invalid={Boolean(errors.miniDescribe)}
                   />
                 )}
               />
@@ -252,20 +239,19 @@ const AddNews = () => {
 
             <Col md="6" className="mb-1">
               <Label className="form-label" for="describe">
-                توضیحات کامل
-                <span className="text-danger">* </span>
+                توضیحات کامل <span className="text-danger">*</span>
               </Label>
               <Controller
-                id="describe"
-                control={control}
                 name="describe"
-                rules={{ required: "لطفاً توضیحات کامل  را وارد کنید" }}
-                render={({ field }) => (
+                control={control}
+                rules={{ required: "لطفاً توضیحات کامل را وارد کنید" }}
+                render={({ field: { ref, ...field } }) => (
                   <Input
-                    type="text"
-                    placeholder="توضیحاات کامل"
-                    invalid={errors.describe && true}
                     {...field}
+                    id="describe"
+                    innerRef={ref}
+                    placeholder="توضیحات کامل"
+                    invalid={Boolean(errors.describe)}
                   />
                 )}
               />
@@ -274,42 +260,20 @@ const AddNews = () => {
               )}
             </Col>
 
-            <Col md="6" className="mb-1">
-              <Label className="form-label" for="imageFile">
-                تصویر خبر <span className="text-danger"></span>
-              </Label>
-
-              <Controller
-                id="imageFile"
-                name="imageFile"
-                control={control}
-                render={({ field: { onChange, value, ...field } }) => (
-                  <Input
-                    {...field}
-                    type="file"
-                    accept="image/*"
-                    invalid={Boolean(errors.imageFile)}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0] || null;
-                      onChange(file);
-                    }}
-                  />
-                )}
-              />
-
-              {errors.imageFile && (
-                <FormFeedback>{errors.imageFile.message}</FormFeedback>
-              )}
-            </Col>
-
             <Col xs="12" className="mt-2">
-              <Button type="submit" className="me-1" color="primary">
-                ثبت اخبار
+              <Button
+                type="submit"
+                className="me-1"
+                color="primary"
+                disabled={isSubmitting}
+              >
+                ثبت خبر
               </Button>
               <Button
                 type="button"
                 color="secondary"
                 outline
+                disabled={isSubmitting}
                 onClick={() => reset()}
               >
                 انصراف

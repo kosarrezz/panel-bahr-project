@@ -5,7 +5,6 @@ import {
   Airplay,
   UserPlus,
   Users,
-  FilePlus,
   Calendar,
   Edit3,
   Layers,
@@ -20,6 +19,10 @@ import {
   Cpu,
   List,
   MessageCircle,
+  CreditCard,
+  FileText,
+  Activity,
+  Clock,
 } from "react-feather";
 
 export default [
@@ -160,7 +163,7 @@ export default [
   },
   {
     id: "CourseLevel",
-    title: "  مدیریت سطوح دورها ",
+    title: "  مدیریت سطوح دوره ها ",
     icon: <BarChart2 size={20} />,
     children: [
       {
@@ -168,12 +171,6 @@ export default [
         title: "لیست سطوح",
         icon: <BarChart2 size={12} />,
         navLink: "/courseLevel",
-      },
-      {
-        id: "AddcourseLevel",
-        title: " افزودن  سطح ",
-        icon: <FilePlus size={12} />,
-        navLink: "/courseLevel/add",
       },
     ],
   },
@@ -250,6 +247,95 @@ export default [
         title: "لیست کامنت  های اخبار",
         icon: <List size={12} />,
         navLink: "/newsComment",
+      },
+    ],
+  },
+  {
+    id: "CoursePayment",
+    title: "  مدیریت پرداخت ها",
+    icon: <CreditCard size={20} />,
+    children: [
+      {
+        id: "CoursePayment",
+        title: "لیست پرداختی ها ",
+        icon: <FileText size={12} />,
+        navLink: "/CoursePayment",
+      },
+    ],
+  },
+  {
+    id: "CourseGroups",
+    title: "  مدیریت گروه ها",
+    icon: <Grid size={20} />,
+    children: [
+      {
+        id: "CourseGroups",
+        title: "لیست گروه ها",
+        icon: <Grid size={12} />,
+        navLink: "/CourseGroups",
+      },
+      {
+        id: "AddCourseGroups",
+        title: " افزودن  گروه ",
+        icon: <PlusCircle size={12} />,
+        navLink: "/CourseGroups/add",
+      },
+    ],
+  },
+  {
+    id: "Status",
+    title: "  مدیریت وضعیت ها",
+    icon: <Activity size={20} />,
+    children: [
+      {
+        id: "Status",
+        title: "لیست وضعیت ها",
+        icon: <Activity size={12} />,
+        navLink: "/Status",
+      },
+      {
+        id: "AddStatus",
+        title: " افزودن  وضعیت ",
+        icon: <PlusCircle size={12} />,
+        navLink: "/Status/add",
+      },
+    ],
+  },
+  {
+    id: "AssistanceWork",
+    title: "  مدیریت تسک دستیاران ",
+    icon: <UserCheck size={20} />,
+    children: [
+      {
+        id: "AssistanceWork",
+        title: "لیست تسک ها",
+        icon: <UserCheck size={12} />,
+        navLink: "/AssistanceWork",
+      },
+      {
+        id: "AddAssistanceWork",
+        title: " افزودن تسک ",
+        icon: <PlusCircle size={12} />,
+        navLink: "/AssistanceWork/add",
+      },
+    ],
+  },
+  {
+    id: "schedule",
+    title: "  مدیریت جلسه ها",
+    icon: <Clock size={20} />,
+    children: [
+      {
+        id: "schedule",
+        title: "لیست جلسات ها",
+        icon: <Clock size={12} />,
+        navLink: "/schedule",
+      },
+      {
+        id: "Addschedule",
+        title: " افزودن جلسه ",
+        icon: <PlusCircle size={12} />,
+        navLink: "/schedule/add",
       },
     ],
   },

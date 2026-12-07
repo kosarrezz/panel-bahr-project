@@ -1,5 +1,5 @@
 import { Card, CardBody, Badge, Button } from "reactstrap";
-import { Heart, Users, Edit } from "react-feather";
+import { Heart, Users, Edit, Star } from "react-feather";
 import { useNavigate } from "react-router-dom";
 
 const CourseInfoCard = ({ selectedCourse }) => {
@@ -8,6 +8,9 @@ const CourseInfoCard = ({ selectedCourse }) => {
   const getStatusColor = () => {
     return selectedCourse?.isActive ? "light-success" : "light-danger";
   };
+  const courseRating = Number(
+    selectedCourse?.currentRate || selectedCourse?.courseRate || 0,
+  );
 
   return (
     <Card className="border-0 shadow-sm">
@@ -113,6 +116,26 @@ const CourseInfoCard = ({ selectedCourse }) => {
               <span className="text-dark">
                 {selectedCourse?.courseClassRoomName || "تعیین نشده"}
               </span>
+            </li>
+            <li className="d-flex justify-content-between align-items-center py-50 border-bottom border-light">
+              <span className="fw-bold text-secondary">امتیاز دوره:</span>
+              <div className="d-flex align-items-center">
+                {[1, 2, 3, 4, 5].map((item) => (
+                  <Star
+                    key={item}
+                    size={16}
+                    className={
+                      item <= Math.round(courseRating)
+                        ? "text-warning"
+                        : "text-muted"
+                    }
+                    fill={item <= Math.round(courseRating) ? "#ff9f43" : "none"}
+                  />
+                ))}
+                <span className="ms-50 fw-bolder text-dark">
+                  ({courseRating > 0 ? courseRating.toFixed(1) : "۰"})
+                </span>
+              </div>
             </li>
           </ul>
         </div>

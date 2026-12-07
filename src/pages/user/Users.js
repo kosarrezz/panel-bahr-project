@@ -109,9 +109,7 @@ const Users = () => {
       try {
         const report = await getDashboardReportApi();
         setDashboardReport(report);
-      } catch (error) {
-        console.error("خطا در دریافت گزارش داشبورد:", error);
-      }
+      } catch (error) {}
     };
 
     fetchReport();

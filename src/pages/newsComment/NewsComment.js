@@ -48,7 +48,6 @@ const NewsComment = () => {
       setHasError(true);
       setComments([]);
       setUsers([]);
-      console.error("خطا در دریافت اطلاعات:", error);
     } finally {
       setIsLoading(false);
     }

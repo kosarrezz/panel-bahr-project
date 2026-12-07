@@ -55,6 +55,7 @@ const EditClassRoom = lazy(() => import("../../pages/ClassRoom/EditClassRoom"));
 const CourseComment = lazy(() =>
   import("../../pages/courseComment/courseComment"),
 );
+
 const NewsComment = lazy(() => import("../../pages/newsComment/NewsComment"));
 const CourseAssistanceList = lazy(() =>
   import("../../pages/CourseAssistance/CourseAssistanceList"),
@@ -66,9 +67,7 @@ const EditCourseAssistance = lazy(() =>
   import("../../pages/CourseAssistance/EditCourseAssistance"),
 );
 const CourseLevel = lazy(() => import("../../pages/courseLevel/CourseLevel"));
-const AddcourseLevel = lazy(() =>
-  import("../../pages/courseLevel/AddcourseLevel"),
-);
+
 const Department = lazy(() => import("../../pages/Department/Department"));
 const AddDepartment = lazy(() =>
   import("../../pages/Department/AddDepartment"),
@@ -86,7 +85,31 @@ const AddTechnology = lazy(() =>
 const EditTechnology = lazy(() =>
   import("../../pages/Technology/EditTechnology"),
 );
-
+const CoursePayment = lazy(() =>
+  import("../../pages/CoursePayment/CoursePayment"),
+);
+const CourseGroups = lazy(() =>
+  import("../../pages/CourseGroups/CourseGroups"),
+);
+const AddCourseGroups = lazy(() =>
+  import("../../pages/CourseGroups/AddCourseGroups"),
+);
+const EditCourseGroups = lazy(() =>
+  import("../../pages/CourseGroups/EditCourseGroups"),
+);
+const AssistanceWork = lazy(() =>
+  import("../../pages/AssistanceWork/AssistanceWork"),
+);
+const AddAssistanceWork = lazy(() =>
+  import("../../pages/AssistanceWork/AddAssistanceWork"),
+);
+const EditAssistanceWork = lazy(() =>
+  import("../../pages/AssistanceWork/EditAssistanceWork"),
+);
+const Status = lazy(() => import("../../pages/Status/Status"));
+const AddStatus = lazy(() => import("../../pages/Status/AddStatus"));
+const Schedule = lazy(() => import("../../pages/schedule/schedule"));
+const AddSchedule = lazy(() => import("../../pages/schedule/Addschedule"));
 // ** Merge Routes   const AddCourse = lazy(() => import("../../pages/AddCourse"));
 
 const Routes = [
@@ -191,10 +214,7 @@ const Routes = [
     path: "/courseLevel",
     element: <CourseLevel />,
   },
-  {
-    path: "/courseLevel/add",
-    element: <AddcourseLevel />,
-  },
+
   {
     path: "/Department",
     element: <Department />,
@@ -238,6 +258,50 @@ const Routes = [
   {
     path: "/NewsComment",
     element: <NewsComment />,
+  },
+  {
+    path: "/CoursePayment",
+    element: <CoursePayment />,
+  },
+  {
+    path: "/CourseGroups",
+    element: <CourseGroups />,
+  },
+  {
+    path: "/CourseGroups/add",
+    element: <AddCourseGroups />,
+  },
+  {
+    path: "/CourseGroups/edit/:id",
+    element: <EditCourseGroups />,
+  },
+  {
+    path: "/Status",
+    element: <Status />,
+  },
+  {
+    path: "/Status/add",
+    element: <AddStatus />,
+  },
+  {
+    path: "/AssistanceWork",
+    element: <AssistanceWork />,
+  },
+  {
+    path: "/AssistanceWork/add",
+    element: <AddAssistanceWork />,
+  },
+  {
+    path: "/AssistanceWork/edit/:id",
+    element: <EditAssistanceWork />,
+  },
+  {
+    path: "/schedule",
+    element: <Schedule />,
+  },
+  {
+    path: "/schedule/add",
+    element: <AddSchedule />,
   },
   {
     path: "/login",
