@@ -4,9 +4,10 @@ import { useForm, Controller } from "react-hook-form";
 import { useEffect, useState } from "react";
 import {
   updateBuildingApi,
-  getBuildingByIdApi,
+  getBuildingListApi,
   activeAndDeactiveBuildingApi,
 } from "../../services/buildingService/buildingService";
+
 import toast from "react-hot-toast";
 
 const EditBuilding = () => {
@@ -30,22 +31,37 @@ const EditBuilding = () => {
   });
 
   useEffect(() => {
-    const fetchId = async () => {
+    const fetchBuilding = async () => {
       try {
-        const res = await getBuildingByIdApi(id);
+        const buildings = await getBuildingListApi();
+
+        if (!Array.isArray(buildings)) {
+          throw new Error("پاسخ لیست ساختمان‌ها آرایه نیست");
+        }
+
+        const building = buildings.find((item) => item.id === id);
+
+        if (!building) {
+          toast.error("ساختمان موردنظر در لیست پیدا نشد");
+          return;
+        }
+
         reset({
-          buildingName: res.buildingName ?? "",
-          floor: res.floor ?? "",
-          latitude: res.latitude ?? "",
-          longitude: res.longitude ?? "",
-          active: Boolean(res.active),
+          buildingName: building.buildingName ?? "",
+          floor: building.floor ?? "",
+          latitude: building.latitude ?? "",
+          longitude: building.longitude ?? "",
+          active: Boolean(building.active),
         });
       } catch (error) {
+        toast.error("دریافت اطلاعات ساختمان ناموفق بود");
+        console.error("خطا در دریافت لیست ساختمان‌ها:", error);
       } finally {
         setLoading(false);
       }
     };
-    fetchId();
+
+    fetchBuilding();
   }, [id, reset]);
 
   const onSubmit = async (data) => {

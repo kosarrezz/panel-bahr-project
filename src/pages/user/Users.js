@@ -206,7 +206,7 @@ const Users = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Users</h4>
-          <small className="text-muted">Users Management</small>
+          <small className="text-muted">مدیریت کاربر</small>
         </div>
 
         <div

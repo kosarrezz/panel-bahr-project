@@ -104,6 +104,19 @@ export default [
     ],
   },
   {
+    id: "CoursePayment",
+    title: "  مدیریت پرداخت ها",
+    icon: <CreditCard size={20} />,
+    children: [
+      {
+        id: "CoursePayment",
+        title: "لیست پرداختی ها ",
+        icon: <FileText size={12} />,
+        navLink: "/CoursePayment",
+      },
+    ],
+  },
+  {
     id: "Building",
     title: "مدیریت ساختمان ها ",
     icon: <Server size={20} />,
@@ -143,38 +156,6 @@ export default [
     ],
   },
   {
-    id: "CourseAssistanceList",
-    title: "مدیریت دستیار ها ",
-    icon: <UserCheck size={20} />,
-    children: [
-      {
-        id: "CourseAssistanceList",
-        title: "لیست دستیار ها",
-        icon: <UserCheck size={12} />,
-        navLink: "/CourseAssistanceList",
-      },
-      {
-        id: "AddCourseAssistance",
-        title: " افزودن  دستیار ",
-        icon: <UserPlus size={12} />,
-        navLink: "/CourseAssistanceList/add",
-      },
-    ],
-  },
-  {
-    id: "CourseLevel",
-    title: "  مدیریت سطوح دوره ها ",
-    icon: <BarChart2 size={20} />,
-    children: [
-      {
-        id: "CourseLevel",
-        title: "لیست سطوح",
-        icon: <BarChart2 size={12} />,
-        navLink: "/courseLevel",
-      },
-    ],
-  },
-  {
     id: "Department",
     title: "  مدیریت دپارتمان‌ها",
     icon: <GitBranch size={20} />,
@@ -193,6 +174,20 @@ export default [
       },
     ],
   },
+  {
+    id: "CourseLevel",
+    title: "  مدیریت سطوح دوره ها ",
+    icon: <BarChart2 size={20} />,
+    children: [
+      {
+        id: "CourseLevel",
+        title: "لیست سطوح",
+        icon: <BarChart2 size={12} />,
+        navLink: "/courseLevel",
+      },
+    ],
+  },
+
   {
     id: "Term",
     title: "  مدیریت ترم ها",
@@ -250,19 +245,7 @@ export default [
       },
     ],
   },
-  {
-    id: "CoursePayment",
-    title: "  مدیریت پرداخت ها",
-    icon: <CreditCard size={20} />,
-    children: [
-      {
-        id: "CoursePayment",
-        title: "لیست پرداختی ها ",
-        icon: <FileText size={12} />,
-        navLink: "/CoursePayment",
-      },
-    ],
-  },
+
   {
     id: "CourseGroups",
     title: "  مدیریت گروه ها",
@@ -302,8 +285,27 @@ export default [
     ],
   },
   {
+    id: "CourseAssistanceList",
+    title: "مدیریت دستیار ها ",
+    icon: <UserCheck size={20} />,
+    children: [
+      {
+        id: "CourseAssistanceList",
+        title: "لیست دستیار ها",
+        icon: <UserCheck size={12} />,
+        navLink: "/CourseAssistanceList",
+      },
+      {
+        id: "AddCourseAssistance",
+        title: " افزودن  دستیار ",
+        icon: <UserPlus size={12} />,
+        navLink: "/CourseAssistanceList/add",
+      },
+    ],
+  },
+  {
     id: "AssistanceWork",
-    title: "  مدیریت تسک دستیاران ",
+    title: "  مدیریت تسک دستیارها ",
     icon: <UserCheck size={20} />,
     children: [
       {

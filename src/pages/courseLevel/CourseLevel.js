@@ -199,7 +199,7 @@ const CourseLevel = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Course Level</h4>
-          <small className="text-muted">Course Level Management</small>
+          <small className="text-muted">مدیریت سطوح دوره</small>
         </div>
 
         <div className="d-flex align-items-center gap-2">

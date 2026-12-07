@@ -25,7 +25,7 @@ const Technology = () => {
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
 
   const [isOpenDetail, setIsOpenDetail] = useState(false);
-  const [selectedTech , setselectedTech ] = useState(null);
+  const [selectedTech, setselectedTech] = useState(null);
 
   const fetchTechnology = async () => {
     setIsLoading(true);
@@ -45,8 +45,8 @@ const Technology = () => {
     fetchTechnology();
   }, []);
 
-     const filteredTechnology = technology.filter((item) => {
-     const query = debouncedSearchTerm.trim().toLowerCase();
+  const filteredTechnology = technology.filter((item) => {
+    const query = debouncedSearchTerm.trim().toLowerCase();
     if (!query) return true;
 
     const techName = (item.techName || "").toLowerCase();
@@ -66,9 +66,7 @@ const Technology = () => {
     setIsOpenDetail(true);
   };
 
-
   const columns = [
-  
     {
       name: "نام تکنولوؤی",
       selector: (row) => row.techName || "بدون نام",
@@ -77,13 +75,13 @@ const Technology = () => {
     },
     {
       name: " توضیحات تکنولوژی ",
-      selector: (row) =>  row.describe || "ثبت نشده",
+      selector: (row) => row.describe || "ثبت نشده",
       sortable: true,
       minWidth: "20px",
-       wrap: true, 
+      wrap: true,
     },
 
-   {
+    {
       name: "آیکون ",
       minWidth: "120px",
       cell: (row) =>
@@ -100,7 +98,6 @@ const Technology = () => {
           <span className="text-muted small">ندارد</span>
         ),
     },
-
 
     {
       name: "عملیات",
@@ -182,7 +179,7 @@ const Technology = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Technology</h4>
-          <small className="text-muted"> Technology Management </small>
+          <small className="text-muted"> مدیریت تکنولوژی </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">
@@ -240,7 +237,7 @@ const Technology = () => {
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-primary"
-                     onClick={fetchTechnology}
+                    onClick={fetchTechnology}
                   >
                     تلاش مجدد
                   </button>
@@ -250,64 +247,63 @@ const Technology = () => {
               )
             }
           />
-         <Modal
-  isOpen={isOpenDetail}
-  toggle={() => setIsOpenDetail(!isOpenDetail)}
-  className="modal-dialog-centered modal-lg"
->
-  <ModalHeader
-    toggle={() => setIsOpenDetail(!isOpenDetail)}
-    className="bg-primary text-white"
-  >
-    جزئیات تکنولوژی: {selectedTech?.techName  || "بدون نام"}
-  </ModalHeader>
+          <Modal
+            isOpen={isOpenDetail}
+            toggle={() => setIsOpenDetail(!isOpenDetail)}
+            className="modal-dialog-centered modal-lg"
+          >
+            <ModalHeader
+              toggle={() => setIsOpenDetail(!isOpenDetail)}
+              className="bg-primary text-white"
+            >
+              جزئیات تکنولوژی: {selectedTech?.techName || "بدون نام"}
+            </ModalHeader>
 
-  <ModalBody className="p-3">
-    {selectedTech && (
-      <div className="row g-2">
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">شناسه تکنولوژِی:</span>
-            <span className="fw-bolder text-dark">{selectedTech.id}</span>
-          </div>
-        </div>
+            <ModalBody className="p-3">
+              {selectedTech && (
+                <div className="row g-2">
+                  <div className="col-md-6">
+                    <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                      <span className="text-muted small">شناسه تکنولوژِی:</span>
+                      <span className="fw-bolder text-dark">
+                        {selectedTech.id}
+                      </span>
+                    </div>
+                  </div>
 
-        <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">نام تکنولوژِی:</span>
-            <span className="fw-bolder text-dark">
-              {selectedTech.techName  || "ثبت نشده"}
-            </span>
-          </div>
-        </div>
-             <div className="col-md-6">
-          <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
-            <span className="text-muted small">توضیحات :</span>
-            <span className="fw-bolder text-dark">
-              {selectedTech.describe || "ثبت نشده"}
-            </span>
-          </div>
-        </div>
+                  <div className="col-md-6">
+                    <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                      <span className="text-muted small">نام تکنولوژِی:</span>
+                      <span className="fw-bolder text-dark">
+                        {selectedTech.techName || "ثبت نشده"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="col-md-6">
+                    <div className="d-flex align-items-center justify-content-between p-2 rounded bg-light border">
+                      <span className="text-muted small">توضیحات :</span>
+                      <span className="fw-bolder text-dark">
+                        {selectedTech.describe || "ثبت نشده"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </ModalBody>
 
-        
-      </div>
-    )}
-  </ModalBody>
-
-  <ModalFooter className="d-flex justify-content-between">
-    <Button
-      color="primary"
-      size="sm"
-      onClick={() => {
-        setIsOpenDetail(false);
-        navigate(`/Technology/edit/${selectedTech?.id}`);
-      }}
-    >
-      ویرایش تکنولوژی
-    </Button>
-  </ModalFooter>
-</Modal>
-
+            <ModalFooter className="d-flex justify-content-between">
+              <Button
+                color="primary"
+                size="sm"
+                onClick={() => {
+                  setIsOpenDetail(false);
+                  navigate(`/Technology/edit/${selectedTech?.id}`);
+                }}
+              >
+                ویرایش تکنولوژی
+              </Button>
+            </ModalFooter>
+          </Modal>
         </CardBody>
       </Card>
     </>

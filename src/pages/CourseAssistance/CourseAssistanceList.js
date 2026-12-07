@@ -194,7 +194,7 @@ const CourseAssistanceList = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Course Assistance</h4>
-          <small className="text-muted"> Course Assistance Management </small>
+          <small className="text-muted"> مدیریت دستیاران </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">

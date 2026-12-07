@@ -31,7 +31,7 @@ const News = () => {
     try {
       const data = await getNewsListApi({
         PageNumber: 1,
-        RowsOfPage: 300,
+        RowsOfPage: 500,
         SortingCol: "InsertDate",
         SortType: "DESC",
         Query: debouncedSearch,
@@ -293,7 +293,7 @@ const News = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">News</h4>
-          <small className="text-muted"> News Management </small>
+          <small className="text-muted"> مدیریت اخبار </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">

@@ -165,7 +165,7 @@ const ClassRoom = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">ClassRoom</h4>
-          <small className="text-muted"> classRoom Management </small>
+          <small className="text-muted"> مدیریت کلاس ها </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">

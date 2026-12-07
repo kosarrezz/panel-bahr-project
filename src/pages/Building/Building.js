@@ -31,6 +31,8 @@ const Building = () => {
     setHasError(false);
     try {
       const data = await getBuildingListApi();
+      console.log("building API response:", data);
+      console.log("is array:", Array.isArray(data));
 
       if (data?.success === false) {
         throw new Error(data.message || "دریافت ساختمان ها انجام نشد");
@@ -62,7 +64,7 @@ const Building = () => {
       selector: (row) => `${row.buildingName}`,
     },
     {
-      name: "طیقه ساختمان",
+      name: "طبقه ساختمان",
       selector: (row) => `${row.floor}`,
     },
     {
@@ -172,7 +174,7 @@ const Building = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Building</h4>
-          <small className="text-muted"> Building Management </small>
+          <small className="text-muted"> مدیریت ساختمان </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">
@@ -211,7 +213,7 @@ const Building = () => {
             noHeader
             pagination
             data={filteredBuildings}
-            sortServer
+            keyField="id"
             customStyles={customStyles}
             progressPending={isLoading}
             progressComponent={

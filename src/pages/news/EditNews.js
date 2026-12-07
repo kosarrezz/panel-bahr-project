@@ -53,11 +53,10 @@ const EditNews = () => {
       try {
         const response = await getNewsListApi({
           PageNumber: 1,
-          RowsOfPage: 250,
+          RowsOfPage: 500,
         });
 
         const payload = response?.data ?? response;
-
         const newsList = Array.isArray(payload)
           ? payload
           : payload?.news ?? payload?.news?.news;
@@ -105,17 +104,17 @@ const EditNews = () => {
 
     const formData = new FormData();
 
-    formData.append("Id", id);
+    formData.append("Id", editingNews.id || id);
     formData.append("SlideNumber", String(editingNews.slideNumber ?? 1));
     formData.append("Active", String(editingNews.active ?? true));
-    formData.append("Title", data.title);
-    formData.append("GoogleTitle", data.googleTitle);
-    formData.append("GoogleDescribe", data.googleDescribe);
-    formData.append("MiniDescribe", data.miniDescribe);
-    formData.append("Describe", data.describe);
-    formData.append("Keyword", data.keyword);
-    formData.append("NewsCatregoryId", data.newsCategoryId);
+    formData.append("Title", data.title.trim());
+    formData.append("GoogleTitle", data.googleTitle.trim());
+    formData.append("GoogleDescribe", data.googleDescribe.trim());
+    formData.append("MiniDescribe", data.miniDescribe.trim());
+    formData.append("Describe", data.describe.trim());
+    formData.append("Keyword", data.keyword.trim());
     formData.append("IsSlider", String(editingNews.isSlider ?? false));
+    formData.append("NewsCatregoryId", data.newsCategoryId);
 
     try {
       const result = await updateNewsApi(formData);

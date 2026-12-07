@@ -17,12 +17,13 @@ import {
   getDepartmentById,
   updateDepartment,
 } from "../../services/Department.Service/DepartmentService";
-
+import { getBuildingListApi } from "../../services/buildingService/buildingService";
 import toast from "react-hot-toast";
 
 const EditDepartment = () => {
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
+  const [buildings, setBuildings] = useState([]);
   const navigate = useNavigate();
 
   const {
@@ -39,30 +40,74 @@ const EditDepartment = () => {
   });
 
   useEffect(() => {
-    const fetchDepartment = async () => {
+    let ignore = false;
+
+    const fetchData = async () => {
       try {
-        const res = await getDepartmentById(id);
+        const [departmentRes, buildingRes] = await Promise.all([
+          getDepartmentById(id),
+          getBuildingListApi(),
+        ]);
+
+        if (ignore) return;
+
+        const rawBuildings = Array.isArray(buildingRes)
+          ? buildingRes
+          : Array.isArray(buildingRes?.data)
+          ? buildingRes.data
+          : [];
+
+        const currentBuildingId = String(departmentRes?.buildingId ?? "");
+
+        let finalBuildings = [...rawBuildings];
+        if (
+          currentBuildingId &&
+          !finalBuildings.some(
+            (b) => String(b.id || b.buildingId) === currentBuildingId,
+          )
+        ) {
+          finalBuildings.unshift({
+            id: currentBuildingId,
+            buildingName: "ساختمان فعلی",
+            workDate: "",
+          });
+        }
+
+        setBuildings(finalBuildings);
 
         reset({
-          name: res.name || "",
-          managerId: res.managerId || "null",
-          buildingId: res.buildingId ?? "",
+          name: departmentRes?.name || "",
+          managerId:
+            departmentRes?.managerId === null ||
+            departmentRes?.managerId === undefined ||
+            departmentRes?.managerId === "null"
+              ? ""
+              : departmentRes.managerId,
+          buildingId: currentBuildingId,
         });
       } catch (error) {
-        toast.error("دریافت اطلاعات دپارتمان انجام نشد");
+        if (!ignore) {
+          toast.error("دریافت اطلاعات دپارتمان یا ساختمان‌ها انجام نشد");
+        }
       } finally {
-        setLoading(false);
+        if (!ignore) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchDepartment();
+    fetchData();
+
+    return () => {
+      ignore = true;
+    };
   }, [id, reset]);
 
   const onSubmit = async (data) => {
     const payload = {
       id: Number(id),
-      name: data.name,
-      managerId: data.managerId,
+      name: data.name.trim(),
+      managerId: data.managerId === "" ? null : Number(data.managerId),
       buildingId: data.buildingId,
     };
 
@@ -71,7 +116,9 @@ const EditDepartment = () => {
       toast.success("تغییرات دپارتمان با موفقیت ثبت شد");
       navigate("/Department");
     } catch (error) {
-      toast.error("ثبت تغییرات دپارتمان انجام نشد");
+      toast.error(
+        error?.response?.data?.message || "ثبت تغییرات دپارتمان انجام نشد",
+      );
     }
   };
 
@@ -93,7 +140,7 @@ const EditDepartment = () => {
         <CardBody className="p-2 p-md-3">
           <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-1 mb-2 pb-2 border-bottom">
             <div>
-              <h4 className="  text-primary mb-50 ">ویرایش دپارتمان</h4>
+              <h4 className="text-primary mb-50">ویرایش دپارتمان</h4>
               <span className="text-muted small">شناسه دپارتمان: {id}</span>
             </div>
           </div>
@@ -103,12 +150,17 @@ const EditDepartment = () => {
               <Col md="6">
                 <FormGroup className="mb-2">
                   <Label for="name" className="fw-semibold">
-                    نام دپارتمان
+                    نام دپارتمان <span className="text-danger">*</span>
                   </Label>
                   <Controller
                     name="name"
                     control={control}
-                    rules={{ required: "نام دپارتمان الزامی است" }}
+                    rules={{
+                      required: "نام دپارتمان الزامی است",
+                      validate: (value) =>
+                        value.trim().length > 0 ||
+                        "نام دپارتمان نمی‌تواند خالی باشد",
+                    }}
                     render={({ field }) => (
                       <Input
                         {...field}
@@ -125,53 +177,47 @@ const EditDepartment = () => {
                   )}
                 </FormGroup>
               </Col>
+
               <Col md="6">
                 <FormGroup className="mb-2">
                   <Label for="buildingId" className="fw-semibold">
-                    شناسه ساختمان
+                    ساختمان <span className="text-danger">*</span>
                   </Label>
                   <Controller
                     name="buildingId"
                     control={control}
-                    rules={{ required: "شناسه ساختمان الزامی است" }}
+                    rules={{ required: "انتخاب ساختمان الزامی است" }}
                     render={({ field }) => (
                       <Input
                         {...field}
                         id="buildingId"
-                        placeholder="شناسه ساختمان را وارد کنید"
+                        type="select"
                         invalid={Boolean(errors.buildingId)}
-                      />
+                      >
+                        <option value="" disabled>
+                          {buildings.length > 0
+                            ? "ساختمان مورد نظر را انتخاب کنید"
+                            : "ساختمانی دریافت نشد"}
+                        </option>
+                        {buildings.map((b) => {
+                          const bId = String(b.id || b.buildingId);
+                          const title =
+                            b.buildingName ||
+                            b.name ||
+                            b.workDate ||
+                            `ساختمان (${bId.slice(0, 8)}...)`;
+                          return (
+                            <option key={bId} value={bId}>
+                              {title}
+                            </option>
+                          );
+                        })}
+                      </Input>
                     )}
                   />
                   {errors.buildingId && (
                     <small className="text-danger d-block mt-50">
                       {errors.buildingId.message}
-                    </small>
-                  )}
-                </FormGroup>
-              </Col>
-
-              <Col md="6">
-                <FormGroup className="mb-2">
-                  <Label for="managerId" className="fw-semibold">
-                    شناسه مدیر
-                  </Label>
-                  <Controller
-                    name="managerId"
-                    control={control}
-                    rules={{ required: "شناسه مدیر الزامی است" }}
-                    render={({ field }) => (
-                      <Input
-                        {...field}
-                        id="managerId"
-                        placeholder="شناسه مدیر را وارد کنید"
-                        invalid={Boolean(errors.managerId)}
-                      />
-                    )}
-                  />
-                  {errors.managerId && (
-                    <small className="text-danger d-block mt-50">
-                      {errors.managerId.message}
                     </small>
                   )}
                 </FormGroup>
@@ -183,7 +229,7 @@ const EditDepartment = () => {
                 color="secondary"
                 outline
                 type="button"
-                onClick={() => navigate("Department")}
+                onClick={() => navigate("/Department")}
                 disabled={isSubmitting}
               >
                 انصراف

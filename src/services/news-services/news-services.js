@@ -27,5 +27,5 @@ export const getNewsCategoryListApi = async () => {
 
 export const updateNewsApi = async (formData) => {
   const response = await http.put("/News/UpdateNews", formData);
-  return response.data;
+  return response;
 };

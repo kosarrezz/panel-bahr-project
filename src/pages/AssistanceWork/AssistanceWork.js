@@ -211,7 +211,7 @@ const AssistanceWork = () => {
           className="btn btn-primary text-nowrap"
           onClick={() => navigate("/AssistanceWork/add")}
         >
-          + Add Task
+          اضافه کردن تسک+
         </button>
       </div>
 
@@ -250,7 +250,7 @@ const AssistanceWork = () => {
                   </button>
                 </div>
               ) : (
-                <div className="p-3">تسک‌ای یافت نشد</div>
+                <div className="p-3">تسک‌ی یافت نشد</div>
               )
             }
           />

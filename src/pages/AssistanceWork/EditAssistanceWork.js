@@ -18,11 +18,38 @@ import {
   getAssistanceWorkByIdApi,
   updateAssistanceWorkApi,
 } from "../../services/AssistanceWork/AssistanceWork";
+import { getUserListApi } from "../../services/user/user-services";
+
+const getUsersFromResponse = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.listUser)) return response.listUser;
+  if (Array.isArray(response?.data?.listUser)) return response.data.listUser;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
+};
+
+const hasAdminOrTeacherRole = (user) => {
+  const roles = user?.roles;
+  if (!roles) return false;
+
+  const roleNames = Array.isArray(roles)
+    ? roles.map((role) =>
+        typeof role === "string" ? role : role?.roleName ?? role?.name ?? "",
+      )
+    : [String(roles)];
+
+  return roleNames.some((role) => {
+    const r = String(role).toLowerCase();
+    return r.includes("admin") || r.includes("teacher");
+  });
+};
 
 const EditAssistanceWork = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+
   const [loading, setLoading] = useState(true);
+  const [usersList, setUsersList] = useState([]);
 
   const {
     control,
@@ -39,41 +66,77 @@ const EditAssistanceWork = () => {
   });
 
   useEffect(() => {
-    const fetchAssistanceWork = async () => {
+    let ignore = false;
+
+    const fetchData = async () => {
       try {
         if (!id) {
-          throw new Error("شناسه تسک از مسیر صفحه دریافت نشد");
+          throw new Error("شناسه تسک دریافت نشد");
         }
 
-        const res = await getAssistanceWorkByIdApi(id);
-        const data = res?.data ?? res;
+        const [workResponse, usersResponse] = await Promise.all([
+          getAssistanceWorkByIdApi(id),
+          getUserListApi(),
+        ]);
+
+        if (ignore) return;
+
+        const data = workResponse?.data ?? workResponse;
+        const allUsers = getUsersFromResponse(usersResponse);
+        const filteredUsers = allUsers.filter(hasAdminOrTeacherRole);
+        const currentAssistanceId = String(data?.assistanceId ?? "");
+
+        if (
+          currentAssistanceId &&
+          !filteredUsers.some(
+            (user) => String(user.id ?? user.userId) === currentAssistanceId,
+          )
+        ) {
+          const currentUser = allUsers.find(
+            (user) => String(user.id ?? user.userId) === currentAssistanceId,
+          );
+
+          if (currentUser) {
+            filteredUsers.unshift(currentUser);
+          }
+        }
+
+        setUsersList(filteredUsers);
 
         reset({
-          worktitle: data.worktitle ?? "",
-          workDescribe: data.workDescribe ?? "",
-          assistanceId: data.assistanceId ?? "",
-          workDate: data.workDate
+          worktitle: data?.worktitle ?? "",
+          workDescribe: data?.workDescribe ?? "",
+          assistanceId: currentAssistanceId,
+          workDate: data?.workDate
             ? new Date(data.workDate).toISOString().split("T")[0]
             : "",
         });
       } catch (error) {
-        toast.error("دریافت اطلاعات تسک انجام نشد");
+        if (!ignore) {
+          toast.error(
+            error?.response?.data?.message || "دریافت اطلاعات تسک انجام نشد",
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!ignore) setLoading(false);
       }
     };
 
-    fetchAssistanceWork();
+    fetchData();
+
+    return () => {
+      ignore = true;
+    };
   }, [id, reset]);
 
   const onSubmit = async (data) => {
     const payload = {
-      id: id,
+      id,
       worktitle: data.worktitle,
       workDescribe: data.workDescribe,
       assistanceId: data.assistanceId,
       workDate: data.workDate
-        ? new Date(data.workDate).toISOString()
+        ? new Date(`${data.workDate}T00:00:00`).toISOString()
         : new Date().toISOString(),
     };
 
@@ -82,7 +145,9 @@ const EditAssistanceWork = () => {
       toast.success("تغییرات تسک با موفقیت ثبت شد");
       navigate("/AssistanceWork");
     } catch (error) {
-      toast.error("ثبت تغییرات با خطا مواجه شد");
+      toast.error(
+        error?.response?.data?.message || "ثبت تغییرات با خطا مواجه شد",
+      );
     }
   };
 
@@ -140,19 +205,38 @@ const EditAssistanceWork = () => {
               <Col md="6">
                 <FormGroup className="mb-2">
                   <Label for="assistanceId" className="fw-semibold">
-                    شناسه دستیار
+                    انتخاب کاربر (ادمین / معلم)
                   </Label>
                   <Controller
                     name="assistanceId"
                     control={control}
-                    rules={{ required: "شناسه دستیار الزامی است" }}
+                    rules={{ required: "انتخاب کاربر الزامی است" }}
                     render={({ field }) => (
                       <Input
                         {...field}
                         id="assistanceId"
-                        placeholder="شناسه دستیار را وارد کنید"
+                        type="select"
                         invalid={Boolean(errors.assistanceId)}
-                      />
+                        disabled={!usersList.length}
+                      >
+                        <option value="" disabled>
+                          {usersList.length
+                            ? "کاربر را انتخاب کنید"
+                            : "کاربری با نقش ادمین یا معلم پیدا نشد"}
+                        </option>
+                        {usersList.map((user) => {
+                          const userId = String(user.id ?? user.userId);
+                          const fullName = `${
+                            user.fName ?? user.firstName ?? ""
+                          } ${user.lName ?? user.lastName ?? ""}`.trim();
+
+                          return (
+                            <option key={userId} value={userId}>
+                              {fullName || user.gmail || user.email || userId}
+                            </option>
+                          );
+                        })}
+                      </Input>
                     )}
                   />
                   {errors.assistanceId && (
@@ -228,7 +312,12 @@ const EditAssistanceWork = () => {
               >
                 انصراف
               </Button>
-              <Button color="primary" type="submit" disabled={isSubmitting}>
+
+              <Button
+                color="primary"
+                type="submit"
+                disabled={isSubmitting || !usersList.length}
+              >
                 {isSubmitting ? (
                   <>
                     <Spinner size="sm" className="me-50" />

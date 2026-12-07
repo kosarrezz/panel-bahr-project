@@ -175,7 +175,7 @@ const CourseGroups = () => {
     <>
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
-          <h4 className="mb-0 fw-bolder">گروه‌های دوره</h4>
+          <h4 className="mb-0 fw-bolder"> course Group</h4>
           <small className="text-muted">مدیریت گروه‌های دوره</small>
         </div>
 

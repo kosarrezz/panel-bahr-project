@@ -1,4 +1,12 @@
-import { Card, CardBody, Spinner, Badge,   Modal, ModalHeader, ModalBody, } from "reactstrap";
+import {
+  Card,
+  CardBody,
+  Spinner,
+  Badge,
+  Modal,
+  ModalHeader,
+  ModalBody,
+} from "reactstrap";
 import DataTable from "react-data-table-component";
 import { useState, useEffect } from "react";
 import { Search, Eye, XCircle, CheckCircle } from "react-feather";
@@ -6,10 +14,10 @@ import toast from "react-hot-toast";
 import {
   getCourseReservesApi,
   sendReserveToCourseApi,
-  getCourseReserveByIdApi ,
-    getCourseGroupsApi
+  getCourseReserveByIdApi,
+  getCourseGroupsApi,
 } from "../../services/reserve/courseReserveService";
-import ReserveState from "../../pages/reserve/ReserveState"
+import ReserveState from "../../pages/reserve/ReserveState";
 
 const CourseReserve = () => {
   const [searchTerm, setsearchTerm] = useState("");
@@ -49,41 +57,47 @@ const CourseReserve = () => {
     }
   };
 
- const handleAcceptReserve = async (row) => {
-  try {
-    toast.loading("در حال بررسی گروه‌های دوره...", { id: "accept-toast" });
+  const handleAcceptReserve = async (row) => {
+    try {
+      toast.loading("در حال بررسی گروه‌های دوره...", { id: "accept-toast" });
 
-    const groupRes = await getCourseGroupsApi({ RowsOfPage: 100 });
-        const groupList = groupRes?.courseGroupDtos || [];
-     const matchedGroup = groupList.find((g) => g.CourseId === row.courseId);
+      const groupRes = await getCourseGroupsApi({ RowsOfPage: 100 });
+      const groupList = groupRes?.courseGroupDtos || [];
+      const matchedGroup = groupList.find((g) => g.CourseId === row.courseId);
 
-    if (!matchedGroup) {
-      toast.error("هیچ گروهی برای این دوره یافت نشد! لطفاً ابتدا یک گروه تعریف کنید.", { id: "accept-toast" });
-      return;
+      if (!matchedGroup) {
+        toast.error(
+          "هیچ گروهی برای این دوره یافت نشد! لطفاً ابتدا یک گروه تعریف کنید.",
+          { id: "accept-toast" },
+        );
+        return;
+      }
+      const selectedGroupId = matchedGroup.groupId;
+
+      const payload = {
+        courseId: row.courseId,
+        courseGroupId: selectedGroupId,
+        studentId: row.studentId,
+      };
+
+      const response = await sendReserveToCourseApi(payload);
+
+      if (response?.success === false) {
+        throw new Error(response.message || "خطا در تایید رزرو");
+      }
+
+      toast.success("رزرو با موفقیت تایید شد و به دانشجو تبدیل شد", {
+        id: "accept-toast",
+      });
+      fetchCourseReserves();
+    } catch (error) {
+      const errorMessage =
+        error?.response?.data?.message ||
+        error.message ||
+        "خطا در انجام عملیات";
+      toast.error(errorMessage, { id: "accept-toast" });
     }
-        const selectedGroupId =  matchedGroup.groupId;
-
-    const payload = {
-      courseId: row.courseId,
-      courseGroupId: selectedGroupId,
-      studentId: row.studentId,
-    };
-
-    const response = await sendReserveToCourseApi(payload);
-
-    if (response?.success === false) {
-      throw new Error(response.message || "خطا در تایید رزرو");
-    }
-
-    toast.success("رزرو با موفقیت تایید شد و به دانشجو تبدیل شد", { id: "accept-toast" });
-    fetchCourseReserves(); 
-  } catch (error) {
-    const errorMessage =
-      error?.response?.data?.message || error.message || "خطا در انجام عملیات";
-    toast.error(errorMessage, { id: "accept-toast" });
-  }
-};
-
+  };
 
   //سرح
   useEffect(() => {
@@ -97,26 +111,25 @@ const CourseReserve = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-
   //جزییات رزرو
-const handleOpenDetail = async (reserveId, courseId) => {
-  try {
-    const res = await getCourseReserveByIdApi(courseId);
-    const selectedReserve = res.find((item) => item.id === reserveId);
+  const handleOpenDetail = async (reserveId, courseId) => {
+    try {
+      const res = await getCourseReserveByIdApi(courseId);
+      const selectedReserve = res.find((item) => item.id === reserveId);
 
-    if (!selectedReserve) {
-      toast.error("جزئیات این رزرو پیدا نشد");
-      return;
+      if (!selectedReserve) {
+        toast.error("جزئیات این رزرو پیدا نشد");
+        return;
+      }
+
+      setreserveDetail(selectedReserve);
+      setIsOpenDetail(true);
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || "دریافت جزئیات رزرو با خطا مواجه شد",
+      );
     }
-
-    setreserveDetail(selectedReserve);
-    setIsOpenDetail(true);
-  } catch (error) {
-    toast.error(
-      error?.response?.data?.message || "دریافت جزئیات رزرو با خطا مواجه شد",
-    );
-  }
-};
+  };
 
   //محتوای توی جدولل
 
@@ -151,8 +164,7 @@ const handleOpenDetail = async (reserveId, courseId) => {
           <span
             role="button"
             className="cursor-pointer text-secondary"
-        onClick={() => handleOpenDetail(row.id, row.courseId)}
-
+            onClick={() => handleOpenDetail(row.id, row.courseId)}
             title="مشاهده جزئیات"
           >
             <Eye size={17} />
@@ -162,7 +174,7 @@ const handleOpenDetail = async (reserveId, courseId) => {
             <span
               role="button"
               className="cursor-pointer text-danger"
-                onClick={() => handleAcceptReserve(row)}
+              onClick={() => handleAcceptReserve(row)}
               title="تایید رزرو"
             >
               <XCircle size={17} />
@@ -228,12 +240,12 @@ const handleOpenDetail = async (reserveId, courseId) => {
 
   return (
     <>
-   <ReserveState reserves={reserves} />
+      <ReserveState reserves={reserves} />
 
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Course Reserves</h4>
-          <small className="text-muted"> Course Reserve Management </small>
+          <small className="text-muted"> مدیریت رزروها </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">
@@ -305,36 +317,33 @@ const handleOpenDetail = async (reserveId, courseId) => {
             >
               جزئیات رزرو:
             </ModalHeader>
-          <ModalBody>
-            {reserveDetail ? (
-              <div className='row gy-2'>
-                <div className='col-md-6'>
-                  <span className='fw-bold' > نام دانشجو : </span>
-                  <span>{reserveDetail.studentName}</span>
+            <ModalBody>
+              {reserveDetail ? (
+                <div className="row gy-2">
+                  <div className="col-md-6">
+                    <span className="fw-bold"> نام دانشجو : </span>
+                    <span>{reserveDetail.studentName}</span>
+                  </div>
+                  <div className="col-md-6">
+                    <span className="fw-bold"> نام دوره رزرو شده : </span>
+                    {reserveDetail.courseName || "نامشخص"}
+                  </div>
+                  <div className="col-md-6">
+                    <span className="fw-bold"> ایمیل :</span>
+                    <span>{reserveDetail.studentEmail || "نامشخص"}</span>
+                  </div>
+                  <div className="col-md-6">
+                    <span className="fw-bold"> ایدی دانشجو : </span>
+                    {reserveDetail.studentId || "نامشخص"}
+                  </div>
+                  <div className="col-md-6">
+                    <span className="fw-bold"> ایدی درس :</span>
+                    <span>{reserveDetail.courseId || "نامشخص"}</span>
+                  </div>
                 </div>
-                <div className='col-md-6'>
-                  <span className='fw-bold'>  نام دوره رزرو شده  : </span>
-                    {reserveDetail.courseName  || 'نامشخص'}
-                </div>
-                      <div className='col-md-6'>
-                  <span className='fw-bold'>  ایمیل  :</span>
-                  <span>{reserveDetail.studentEmail || 'نامشخص'}</span>
-                </div>
-                  <div className='col-md-6'>
-                  <span className='fw-bold'>  ایدی دانشجو  : </span>
-                    {reserveDetail.studentId  || 'نامشخص'}
-                </div>
-                      <div className='col-md-6'>
-                  <span className='fw-bold'>  ایدی درس  :</span>
-                  <span>{reserveDetail.courseId || 'نامشخص'}</span>
-                </div>
-                  
-             
-
-              </div>
-            ) : (
-                            <div className='text-center p-3'>در حال دریافت اطلاعات...</div>
-            )}
+              ) : (
+                <div className="text-center p-3">در حال دریافت اطلاعات...</div>
+              )}
             </ModalBody>
           </Modal>
         </CardBody>
