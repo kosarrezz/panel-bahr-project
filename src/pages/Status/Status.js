@@ -135,7 +135,10 @@ const Status = () => {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Status</h4>
-          <small className="text-muted">مدیریت وضعیت </small>
+          <small className="text-muted">
+            {" "}
+            مدیریت وضعیت‌های قابل‌استفاده در بخش‌های مختلف پنل.{" "}
+          </small>
         </div>
 
         <div className="d-flex align-items-center gap-1">

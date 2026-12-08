@@ -174,7 +174,10 @@ const Building = () => {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Building</h4>
-          <small className="text-muted"> مدیریت ساختمان </small>
+          <small className="text-muted">
+            {" "}
+            ثبت و مدیریت اطلاعات ساختمان‌های تعریف‌شده در سامانه.
+          </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">

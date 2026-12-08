@@ -167,7 +167,7 @@ const CoursePayment = () => {
       <div className="mb-2">
         <h4 className="mb-0 fw-bolder">لیست پرداخت‌های دوره</h4>
         <small className="text-muted">
-          جدیدترین پرداخت‌ها در ابتدای جدول نمایش داده می‌شوند.
+          بررسی و مدیریت اطلاعات پرداخت‌ها و تراکنش‌های کاربران.{" "}
         </small>
       </div>
 

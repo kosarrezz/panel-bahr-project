@@ -235,21 +235,6 @@ const AddSchedule = () => {
                     />
                   </FormGroup>
                 </Col>
-
-                <Col md="6">
-                  <FormGroup>
-                    <Label for="rowEffect">اثر سطر (rowEffect)</Label>
-                    <Input
-                      type="number"
-                      name="rowEffect"
-                      id="rowEffect"
-                      min="1"
-                      value={formData.rowEffect}
-                      onChange={handleChange}
-                      required
-                    />
-                  </FormGroup>
-                </Col>
               </Row>
 
               <div className="d-flex justify-content-end mt-3">

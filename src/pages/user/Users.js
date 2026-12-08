@@ -206,7 +206,9 @@ const Users = () => {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Users</h4>
-          <small className="text-muted">مدیریت کاربر</small>
+          <small className="text-muted">
+            مشاهده فهرست کاربران و دسترسی به اطلاعات و عملیات مربوط به هر کاربر.{" "}
+          </small>
         </div>
 
         <div

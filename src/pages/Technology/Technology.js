@@ -179,7 +179,10 @@ const Technology = () => {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Technology</h4>
-          <small className="text-muted"> مدیریت تکنولوژی </small>
+          <small className="text-muted">
+            {" "}
+            مدیریت فناوری‌ها و مهارت‌های مرتبط با دوره‌های آموزشی.
+          </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">

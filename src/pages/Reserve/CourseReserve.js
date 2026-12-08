@@ -245,7 +245,9 @@ const CourseReserve = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Course Reserves</h4>
-          <small className="text-muted"> مدیریت رزروها </small>
+          <small className="text-muted">
+            مشاهده و پیگیری رزروهای ثبت‌شده در سامانه.
+          </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">

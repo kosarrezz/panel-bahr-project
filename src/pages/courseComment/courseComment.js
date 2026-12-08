@@ -311,7 +311,10 @@ const CourseComment = () => {
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Course comments</h4>
-          <small className="text-muted"> مدیریت کامنت ها </small>
+          <small className="text-muted">
+            {" "}
+            مشاهده و مدیریت دیدگاه‌های ثبت‌شده توسط کاربران.
+          </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">

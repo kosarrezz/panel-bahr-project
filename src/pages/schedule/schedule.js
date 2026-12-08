@@ -1,18 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardBody,
-  Badge,
-  Spinner,
-  Button,
-  Input,
-  InputGroup,
-  InputGroupText,
-} from "reactstrap";
-import DataTable from "react-data-table-component";
 import { Calendar, Clock, BookOpen, Plus, Search } from "react-feather";
 import { getAdminSchedulesApi } from "../../services/schedule-services/schedule-services";
 
@@ -22,6 +9,9 @@ const Schedule = () => {
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const rowsPerPage = 10;
 
   useEffect(() => {
     const fetchSchedules = async () => {
@@ -41,6 +31,7 @@ const Schedule = () => {
 
   const toPersianDate = (dateString) => {
     if (!dateString) return "-";
+
     try {
       return new Intl.DateTimeFormat("fa-IR", {
         year: "numeric",
@@ -54,110 +45,255 @@ const Schedule = () => {
 
   const filteredSchedules = schedules.filter((item) => {
     const groupName = item?.coursegroup?.groupName || "";
-    return groupName.toLowerCase().includes(search.trim().toLowerCase());
+    const searchText = search.trim().toLowerCase();
+
+    return (
+      groupName.toLowerCase().includes(searchText) ||
+      String(item?.id || "")
+        .toLowerCase()
+        .includes(searchText) ||
+      String(item?.courseGroupId || "")
+        .toLowerCase()
+        .includes(searchText)
+    );
   });
 
-  const columns = [
-    {
-      name: "نام گروه دوره",
-      selector: (row) => row?.coursegroup?.groupName,
-      sortable: true,
-      cell: (row) => (
-        <div className="d-flex align-items-center py-1">
-          <BookOpen size={18} className="text-primary me-2" />
-          <div>
-            <div className="fw-bold">
-              {row?.coursegroup?.groupName || "نامشخص"}
-            </div>
-            <small className="text-muted">شناسه جلسه: {row?.id || "-"}</small>
-          </div>
-        </div>
-      ),
-    },
-    {
-      name: "تاریخ جلسه",
-      selector: (row) => row?.startDate,
-      sortable: true,
-      cell: (row) => (
-        <div className="text-muted">
-          <Calendar size={15} className="me-1 text-primary" />
-          {toPersianDate(row?.startDate)}
-        </div>
-      ),
-    },
-    {
-      name: "ساعت برگزاری",
-      cell: (row) => (
-        <Badge color="light-info" className="px-2 py-1">
-          <Clock size={13} className="me-1" />
-          {row?.startTime || "00:00"} تا {row?.endTime || "00:00"}
-        </Badge>
-      ),
-    },
-    {
-      name: "شناسه گروه",
-      selector: (row) => row?.courseGroupId,
-      sortable: true,
-      cell: (row) => (
-        <span className="text-muted">{row?.courseGroupId || "-"}</span>
-      ),
-    },
-  ];
+  const totalPages = Math.ceil(filteredSchedules.length / rowsPerPage);
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const currentSchedules = filteredSchedules.slice(
+    startIndex,
+    startIndex + rowsPerPage,
+  );
+
+  const handleSearch = (event) => {
+    setSearch(event.target.value);
+    setCurrentPage(1);
+  };
 
   return (
-    <Card>
-      <CardHeader className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+    <div className="card">
+      <div className="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
-          <CardTitle tag="h4" className="mb-0">
-            برنامه و زمان‌بندی جلسات
-          </CardTitle>
-          <Badge color="light-primary" pill>
+          <h4 className="mb-0">
+            برنامه‌ریزی و مدیریت جلسه‌های آموزشی و اطلاعات مربوط به آن‌ها.
+          </h4>
+
+          <span className="badge rounded-pill bg-light-primary text-primary">
             تعداد کل: {filteredSchedules.length}
-          </Badge>
+          </span>
         </div>
 
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          <InputGroup style={{ width: "280px" }}>
-            <InputGroupText>
+          <div className="input-group" style={{ width: "280px" }}>
+            <span className="input-group-text">
               <Search size={16} />
-            </InputGroupText>
-            <Input
+            </span>
+            <input
               type="text"
+              className="form-control"
               placeholder="جست‌وجوی نام گروه..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={handleSearch}
             />
-          </InputGroup>
+          </div>
 
-          <Button
+          <button
             type="button"
-            color="primary"
+            className="btn btn-primary"
             onClick={() => navigate("/schedule/add")}
           >
             <Plus size={16} className="me-1" />
             افزودن جلسه
-          </Button>
+          </button>
         </div>
-      </CardHeader>
+      </div>
 
-      <CardBody>
-        <DataTable
-          columns={columns}
-          data={filteredSchedules}
-          keyField="id"
-          pagination
-          paginationPerPage={10}
-          noHeader
-          progressPending={loading}
-          progressComponent={
-            <div className="py-4">
-              <Spinner color="primary" />
+      <div className="card-body">
+        <div
+          style={{
+            border: "1px solid #ebe9f1",
+            borderRadius: "10px",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            className="d-none d-md-grid"
+            style={{
+              gridTemplateColumns:
+                "minmax(180px, 1.5fr) minmax(130px, 1fr) minmax(150px, 1fr) minmax(170px, 1.2fr)",
+              alignItems: "center",
+              gap: "16px",
+              padding: "14px 18px",
+              backgroundColor: "#f8f8f8",
+              color: "#6e6b7b",
+              fontSize: "13px",
+              fontWeight: "600",
+            }}
+          >
+            <div>نام گروه دوره</div>
+            <div>تاریخ جلسه</div>
+            <div>ساعت برگزاری</div>
+            <div>شناسه گروه</div>
+          </div>
+
+          {loading ? (
+            <div className="text-center text-muted py-4">
+              در حال دریافت اطلاعات جلسات...
             </div>
+          ) : currentSchedules.length === 0 ? (
+            <div className="text-center text-muted py-4">جلسه‌ای پیدا نشد.</div>
+          ) : (
+            currentSchedules.map((row, index) => (
+              <div
+                key={row?.id || index}
+                className="schedule-row"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns:
+                    "minmax(180px, 1.5fr) minmax(130px, 1fr) minmax(150px, 1fr) minmax(170px, 1.2fr)",
+                  alignItems: "center",
+                  gap: "16px",
+                  padding: "14px 18px",
+                  borderTop: "1px solid #ebe9f1",
+                  transition: "background-color 0.2s ease",
+                }}
+              >
+                <div className="d-flex align-items-center gap-3">
+                  <div
+                    className="d-flex align-items-center justify-content-center text-primary"
+                    style={{
+                      width: "40px",
+                      height: "40px",
+                      flex: "0 0 40px",
+                      borderRadius: "10px",
+                      backgroundColor: "rgba(0, 207, 232, 0.12)",
+                    }}
+                  >
+                    <BookOpen size={19} />
+                  </div>
+
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      className="fw-bold"
+                      style={{
+                        color: "#5e5873",
+                        fontSize: "14px",
+                        marginBottom: "4px",
+                      }}
+                    >
+                      {row?.coursegroup?.groupName || "نامشخص"}
+                    </div>
+                    <div
+                      className="text-muted"
+                      style={{ fontSize: "11px", wordBreak: "break-all" }}
+                    >
+                      شناسه جلسه: {row?.id || "-"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="d-flex align-items-center gap-2">
+                  <Calendar size={16} className="text-primary flex-shrink-0" />
+                  <span style={{ color: "#6e6b7b", fontSize: "13px" }}>
+                    {toPersianDate(row?.startDate)}
+                  </span>
+                </div>
+
+                <div>
+                  <span
+                    className="d-inline-flex align-items-center gap-2 text-primary"
+                    style={{
+                      padding: "7px 10px",
+                      borderRadius: "8px",
+                      backgroundColor: "rgba(0, 207, 232, 0.1)",
+                      fontSize: "12px",
+                      fontWeight: "600",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    <Clock size={14} />
+                    {row?.startTime || "00:00"} تا {row?.endTime || "00:00"}
+                  </span>
+                </div>
+
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    className="text-muted"
+                    style={{
+                      fontSize: "11px",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    شناسه گروه
+                  </div>
+                  <div
+                    title={row?.courseGroupId || ""}
+                    style={{
+                      color: "#6e6b7b",
+                      fontSize: "12px",
+                      direction: "ltr",
+                      textAlign: "right",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {row?.courseGroupId || "-"}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {!loading && filteredSchedules.length > rowsPerPage && (
+          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+            <span className="text-muted" style={{ fontSize: "13px" }}>
+              نمایش {startIndex + 1} تا{" "}
+              {Math.min(startIndex + rowsPerPage, filteredSchedules.length)} از{" "}
+              {filteredSchedules.length} جلسه
+            </span>
+
+            <div className="d-flex align-items-center gap-2">
+              <button
+                type="button"
+                className="btn btn-outline-primary btn-sm"
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((page) => page - 1)}
+              >
+                قبلی
+              </button>
+
+              <span className="text-muted" style={{ fontSize: "13px" }}>
+                صفحه {currentPage} از {totalPages}
+              </span>
+
+              <button
+                type="button"
+                className="btn btn-outline-primary btn-sm"
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((page) => page + 1)}
+              >
+                بعدی
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <style>
+        {`
+          .schedule-row:hover {
+            background-color: rgba(0, 207, 232, 0.04);
           }
-          noDataComponent={<div className="p-3">جلسه‌ای پیدا نشد.</div>}
-        />
-      </CardBody>
-    </Card>
+
+          @media (max-width: 767px) {
+            .schedule-row {
+              grid-template-columns: 1fr !important;
+              gap: 12px !important;
+            }
+          }
+        `}
+      </style>
+    </div>
   );
 };
 

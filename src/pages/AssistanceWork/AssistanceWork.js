@@ -186,7 +186,9 @@ const AssistanceWork = () => {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Assistance Works</h4>
-          <small className="text-muted">مدیریت وظایف دستیاران</small>
+          <small className="text-muted">
+            ثبت و پیگیری تسک‌های محول‌شده به دستیاران.
+          </small>
         </div>
 
         <div className="d-flex align-items-center gap-2">
