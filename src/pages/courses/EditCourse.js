@@ -12,7 +12,7 @@ import {
   Button,
 } from "reactstrap";
 import { useForm, Controller } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   getCourseDetailsApi,
   updateCourseApi,
@@ -24,6 +24,8 @@ const EditCourse = () => {
   const [loading, setLoading] = useState(true);
   const [imageFile, setImageFile] = useState(null);
   const [currentImage, setCurrentImage] = useState("");
+  const [imagePreview, setImagePreview] = useState(null);
+  const fileInputRef = useRef(null);
   const navigate = useNavigate();
 
   const {
@@ -48,7 +50,6 @@ const EditCourse = () => {
     const fetchId = async () => {
       try {
         const res = await getCourseDetailsApi(id);
-
         reset({
           title: res.title ?? "",
           describe: res.describe ?? "",
@@ -59,7 +60,6 @@ const EditCourse = () => {
           endTime: res.endTime ? res.endTime.slice(0, 10) : "",
           TeacherId: res.teacherId ?? "",
         });
-
         setCurrentImage(res.imageAddress ?? "");
       } catch (error) {
         toast.error("دریافت اطلاعات دوره انجام نشد");
@@ -67,14 +67,29 @@ const EditCourse = () => {
         setLoading(false);
       }
     };
-
     fetchId();
   }, [id, reset]);
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImageFile(null);
+    setImagePreview(null);
+    setCurrentImage("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   const onSubmit = async (data) => {
     try {
       const formData = new FormData();
-
       formData.append("Id", id);
       formData.append("Title", data.title);
       formData.append("Describe", data.describe);
@@ -90,7 +105,6 @@ const EditCourse = () => {
       }
 
       await updateCourseApi(formData);
-
       toast.success("تغییرات دوره با موفقیت ثبت شد");
       navigate("/courses-page");
     } catch (error) {
@@ -213,11 +227,11 @@ const EditCourse = () => {
                     تصویر دوره
                   </Label>
 
-                  {currentImage && !imageFile && (
-                    <div className="mb-1">
+                  {(imagePreview || currentImage) && (
+                    <div className="mb-1 position-relative d-inline-block">
                       <img
-                        src={currentImage}
-                        alt="تصویر فعلی دوره"
+                        src={imagePreview || currentImage}
+                        alt="تصویر دوره"
                         style={{
                           width: "150px",
                           height: "100px",
@@ -225,6 +239,16 @@ const EditCourse = () => {
                           borderRadius: "6px",
                         }}
                       />
+                      <Button
+                        color="danger"
+                        size="sm"
+                        className="position-absolute top-0 start-100 translate-middle rounded-circle p-0 d-flex align-items-center justify-content-center"
+                        style={{ width: "24px", height: "24px" }}
+                        type="button"
+                        onClick={handleRemoveImage}
+                      >
+                        ×
+                      </Button>
                     </div>
                   )}
 
@@ -232,10 +256,8 @@ const EditCourse = () => {
                     id="Image"
                     type="file"
                     accept="image/*"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0] || null;
-                      setImageFile(file);
-                    }}
+                    ref={fileInputRef}
+                    onChange={handleImageChange}
                   />
 
                   {imageFile && (
