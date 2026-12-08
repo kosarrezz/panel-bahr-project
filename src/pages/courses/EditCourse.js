@@ -22,6 +22,8 @@ import toast from "react-hot-toast";
 const EditCourse = () => {
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
+  const [imageFile, setImageFile] = useState(null);
+  const [currentImage, setCurrentImage] = useState("");
   const navigate = useNavigate();
 
   const {
@@ -53,10 +55,12 @@ const EditCourse = () => {
           miniDescribe: res.miniDescribe ?? "",
           capacity: res.capacity ?? "",
           cost: res.cost ?? "",
-          startTime: res.startTime ?? "",
-          endTime: res.endTime ?? "",
+          startTime: res.startTime ? res.startTime.slice(0, 10) : "",
+          endTime: res.endTime ? res.endTime.slice(0, 10) : "",
           TeacherId: res.teacherId ?? "",
         });
+
+        setCurrentImage(res.imageAddress ?? "");
       } catch (error) {
         toast.error("دریافت اطلاعات دوره انجام نشد");
       } finally {
@@ -81,12 +85,18 @@ const EditCourse = () => {
       formData.append("EndTime", data.endTime);
       formData.append("TeacherId", data.TeacherId);
 
+      if (imageFile) {
+        formData.append("Image", imageFile);
+      }
+
       await updateCourseApi(formData);
 
       toast.success("تغییرات دوره با موفقیت ثبت شد");
       navigate("/courses-page");
     } catch (error) {
-      toast.error("ثبت تغییرات دوره انجام نشد");
+      toast.error(
+        error?.response?.data?.message || "ثبت تغییرات دوره انجام نشد",
+      );
     }
   };
 
@@ -136,47 +146,105 @@ const EditCourse = () => {
         <CardBody className="p-2 p-md-3">
           <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-1 mb-2 pb-2 border-bottom">
             <div>
-              <h4 className="  text-primary mb-50 ">ویرایش دوره</h4>
+              <h4 className="text-primary mb-50">ویرایش دوره</h4>
               <span className="text-muted small">شناسه دوره: {id}</span>
             </div>
           </div>
 
           <Form onSubmit={handleSubmit(onSubmit)}>
             <Row>
-              <Col md="6">{renderField("title", "نام دوره", {
-                rules: { required: "نام دوره الزامی است" },
-              })}</Col>
+              <Col md="6">
+                {renderField("title", "نام دوره", {
+                  rules: { required: "نام دوره الزامی است" },
+                })}
+              </Col>
 
-              <Col md="6">{renderField("miniDescribe", "توضیحات کوتاه دوره", {
-                rules: { required: "توضیحات کوتاه دوره الزامی است" },
-              })}</Col>
+              <Col md="6">
+                {renderField("miniDescribe", "توضیحات کوتاه دوره", {
+                  rules: { required: "توضیحات کوتاه دوره الزامی است" },
+                })}
+              </Col>
 
-              <Col md="12">{renderField("describe", "توضیحات دوره", {
-                rules: { required: "توضیحات دوره الزامی است" },
-                rows: 4,
-                type: "textarea",
-              })}</Col>
+              <Col md="12">
+                {renderField("describe", "توضیحات دوره", {
+                  rules: { required: "توضیحات دوره الزامی است" },
+                  rows: 4,
+                  type: "textarea",
+                })}
+              </Col>
 
-              <Col md="6">{renderField("capacity", "ظرفیت دوره", {
-                rules: { required: "ظرفیت دوره الزامی است" },
-                type: "number",
-              })}</Col>
+              <Col md="6">
+                {renderField("capacity", "ظرفیت دوره", {
+                  rules: { required: "ظرفیت دوره الزامی است" },
+                  type: "number",
+                })}
+              </Col>
 
-              <Col md="6">{renderField("cost", "قیمت دوره", {
-                rules: { required: "قیمت دوره الزامی است" },
-              })}</Col>
+              <Col md="6">
+                {renderField("cost", "قیمت دوره", {
+                  rules: { required: "قیمت دوره الزامی است" },
+                  type: "number",
+                })}
+              </Col>
 
-              <Col md="6">{renderField("startTime", "شروع دوره", {
-                rules: { required: "تاریخ شروع دوره الزامی است" },
-              })}</Col>
+              <Col md="6">
+                {renderField("startTime", "شروع دوره", {
+                  rules: { required: "تاریخ شروع دوره الزامی است" },
+                  type: "date",
+                })}
+              </Col>
 
-              <Col md="6">{renderField("endTime", "پایان دوره", {
-                rules: { required: "تاریخ پایان دوره الزامی است" },
-              })}</Col>
+              <Col md="6">
+                {renderField("endTime", "پایان دوره", {
+                  rules: { required: "تاریخ پایان دوره الزامی است" },
+                  type: "date",
+                })}
+              </Col>
 
-              <Col md="6">{renderField("TeacherId", "شناسه استاد", {
-                rules: { required: "شناسه استاد الزامی است" },
-              })}</Col>
+              <Col md="6">
+                {renderField("TeacherId", "شناسه استاد", {
+                  rules: { required: "شناسه استاد الزامی است" },
+                })}
+              </Col>
+
+              <Col md="6">
+                <FormGroup className="mb-2">
+                  <Label for="Image" className="fw-semibold">
+                    تصویر دوره
+                  </Label>
+
+                  {currentImage && !imageFile && (
+                    <div className="mb-1">
+                      <img
+                        src={currentImage}
+                        alt="تصویر فعلی دوره"
+                        style={{
+                          width: "150px",
+                          height: "100px",
+                          objectFit: "cover",
+                          borderRadius: "6px",
+                        }}
+                      />
+                    </div>
+                  )}
+
+                  <Input
+                    id="Image"
+                    type="file"
+                    accept="image/*"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] || null;
+                      setImageFile(file);
+                    }}
+                  />
+
+                  {imageFile && (
+                    <small className="text-muted d-block mt-50">
+                      فایل جدید: {imageFile.name}
+                    </small>
+                  )}
+                </FormGroup>
+              </Col>
             </Row>
 
             <div className="d-flex flex-wrap justify-content-end gap-1 mt-2 pt-2 border-top">
@@ -189,6 +257,7 @@ const EditCourse = () => {
               >
                 انصراف
               </Button>
+
               <Button color="primary" type="submit" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>

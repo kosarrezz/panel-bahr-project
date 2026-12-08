@@ -45,6 +45,7 @@ const AddCourse = () => {
   const [teachers, setTeachers] = useState([]);
   const [courseStatuses, setCourseStatuses] = useState([]);
   const [courseLevels, setCourseLevels] = useState([]);
+  const [imageFile, setImageFile] = useState(null);
 
   const {
     handleSubmit,
@@ -100,6 +101,9 @@ const AddCourse = () => {
     formData.append("EndTime", endDate);
     formData.append("CourseLvlId", data.CourseLvlId);
     formData.append("CourseStatusId", data.CourseStatusId);
+    if (imageFile) {
+      formData.append("Image", imageFile);
+    }
 
     try {
       const result = await createCourse(formData);
@@ -377,6 +381,17 @@ const AddCourse = () => {
               {errors.CourseStatusId && (
                 <FormFeedback>{errors.CourseStatusId.message}</FormFeedback>
               )}
+            </Col>
+            <Col md="6" className="mb-1">
+              <Label className="form-label" for="Image">
+                تصویر دوره
+              </Label>
+              <Input
+                id="Image"
+                type="file"
+                accept="image/*"
+                onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+              />
             </Col>
 
             <Col xs="12" className="mt-2">

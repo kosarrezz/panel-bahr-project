@@ -185,7 +185,7 @@ const Department = () => {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-2">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">Departments</h4>
           <small className="text-muted"> مدیریت دپارتمان </small>

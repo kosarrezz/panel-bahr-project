@@ -290,7 +290,7 @@ const News = () => {
     <>
       <NewsStats reportData={dashboardReport} totalNews={News?.length} />
 
-      <div className="d-flex justify-content-between align-items-center mb-2">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
         <div>
           <h4 className="mb-0 fw-bolder">News</h4>
           <small className="text-muted"> مدیریت اخبار </small>

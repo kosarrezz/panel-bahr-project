@@ -132,10 +132,13 @@ const CourseTabs = ({ selectedCourse }) => {
 
   return (
     <div className="card p-2 border-0 shadow-sm">
-      <div className="d-flex gap-1 border-bottom pb-2 mb-3">
+      <div
+        className="d-flex gap-1 border-bottom pb-2 mb-3"
+        style={{ overflowX: "auto", flexWrap: "nowrap" }}
+      >
         <div
           onClick={() => setActiveTab("1")}
-          className={`flex-fill text-center cursor-pointer px-1 py-1 rounded  ${
+          className={`flex-shrink-0 text-center cursor-pointer px-2 py-1 rounded ${
             activeTab === "1"
               ? "bg-primary text-white"
               : "bg-light text-secondary"
@@ -147,7 +150,7 @@ const CourseTabs = ({ selectedCourse }) => {
 
         <div
           onClick={() => setActiveTab("2")}
-          className={`flex-fill text-center cursor-pointer px-1 py-1 rounded  ${
+          className={`flex-shrink-0 text-center cursor-pointer px-2 py-1 rounded ${
             activeTab === "2"
               ? "bg-primary text-white"
               : "bg-light text-secondary"
@@ -159,7 +162,7 @@ const CourseTabs = ({ selectedCourse }) => {
 
         <div
           onClick={() => setActiveTab("3")}
-          className={`flex-fill text-center cursor-pointer px-1 py-1 rounded  ${
+          className={`flex-shrink-0 text-center cursor-pointer px-2 py-1 rounded ${
             activeTab === "3"
               ? "bg-primary text-white"
               : "bg-light text-secondary"
@@ -171,7 +174,7 @@ const CourseTabs = ({ selectedCourse }) => {
 
         <div
           onClick={() => setActiveTab("4")}
-          className={`flex-fill text-center cursor-pointer px-1 py-1 rounded  ${
+          className={`flex-shrink-0 text-center cursor-pointer px-2 py-1 rounded ${
             activeTab === "4"
               ? "bg-primary text-white"
               : "bg-light text-secondary"
@@ -183,7 +186,7 @@ const CourseTabs = ({ selectedCourse }) => {
 
         <div
           onClick={() => setActiveTab("5")}
-          className={`flex-fill text-center cursor-pointer px-1 py-1 rounded  ${
+          className={`flex-shrink-0 text-center cursor-pointer px-2 py-1 rounded ${
             activeTab === "5"
               ? "bg-primary text-white"
               : "bg-light text-secondary"
@@ -195,7 +198,7 @@ const CourseTabs = ({ selectedCourse }) => {
 
         <div
           onClick={() => setActiveTab("6")}
-          className={`flex-fill text-center cursor-pointer px-1 py-1 rounded  ${
+          className={`flex-shrink-0 text-center cursor-pointer px-2 py-1 rounded ${
             activeTab === "6"
               ? "bg-primary text-white"
               : "bg-light text-secondary"
@@ -214,7 +217,7 @@ const CourseTabs = ({ selectedCourse }) => {
                 {students.map((student, index) => (
                   <div
                     key={index}
-                    className="d-flex justify-content-between align-items-center p-2 border rounded bg-light "
+                    className="d-flex justify-content-between align-items-center p-2 border rounded bg-light"
                   >
                     <div className="d-flex gap-2">
                       <span>{index + 1}.</span>
@@ -229,7 +232,7 @@ const CourseTabs = ({ selectedCourse }) => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-3 text-muted ">
+              <div className="text-center py-3 text-muted">
                 دانشجویی ثبت نشده است.
               </div>
             )}
@@ -238,7 +241,7 @@ const CourseTabs = ({ selectedCourse }) => {
 
         {activeTab === "2" && (
           <div className="p-2">
-            <p className="text-muted " style={{ lineHeight: "2" }}>
+            <p className="text-muted" style={{ lineHeight: "2" }}>
               {parseDescription(
                 selectedCourse?.describe || selectedCourse?.miniDescribe,
               )}
@@ -249,7 +252,7 @@ const CourseTabs = ({ selectedCourse }) => {
         {activeTab === "3" && (
           <div>
             {loadingComments ? (
-              <div className="text-center py-3 text-muted ">
+              <div className="text-center py-3 text-muted">
                 در حال دریافت نظرات دوره...
               </div>
             ) : comments.length > 0 ? (
@@ -258,7 +261,7 @@ const CourseTabs = ({ selectedCourse }) => {
                   <div key={comment.id} className="p-2 border rounded bg-light">
                     <div className="d-flex justify-content-between align-items-center mb-1">
                       <div className="d-flex align-items-center gap-2">
-                        <span className="fw-bold ">
+                        <span className="fw-bold">
                           {comment.author || "کاربر"}
                         </span>
                         {comment.insertDate && (
@@ -287,11 +290,11 @@ const CourseTabs = ({ selectedCourse }) => {
                     </div>
 
                     {comment.title && (
-                      <div className="fw-bold mb-1 ">{comment.title}</div>
+                      <div className="fw-bold mb-1">{comment.title}</div>
                     )}
 
                     <p
-                      className="text-muted mb-0 "
+                      className="text-muted mb-0"
                       style={{ lineHeight: "1.8" }}
                     >
                       {comment.describe || "بدون متن"}
@@ -300,7 +303,7 @@ const CourseTabs = ({ selectedCourse }) => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-3 text-muted ">
+              <div className="text-center py-3 text-muted">
                 هیچ نظری برای این دوره ثبت نشده است.
               </div>
             )}
@@ -310,7 +313,7 @@ const CourseTabs = ({ selectedCourse }) => {
         {activeTab === "4" && (
           <div>
             {loadingReserves ? (
-              <div className="text-center py-3 text-muted ">
+              <div className="text-center py-3 text-muted">
                 در حال دریافت لیست رزروها...
               </div>
             ) : reserves.length > 0 ? (
@@ -318,7 +321,7 @@ const CourseTabs = ({ selectedCourse }) => {
                 {reserves.map((reserve, index) => (
                   <div
                     key={reserve.id || index}
-                    className="d-flex justify-content-between align-items-center p-2 border rounded bg-light "
+                    className="d-flex justify-content-between align-items-center p-2 border rounded bg-light"
                   >
                     <div className="d-flex align-items-center gap-2">
                       <span>{index + 1}.</span>
@@ -351,7 +354,7 @@ const CourseTabs = ({ selectedCourse }) => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-3 text-muted ">
+              <div className="text-center py-3 text-muted">
                 هیچ رزروی برای این دوره ثبت نشده است.
               </div>
             )}
@@ -361,19 +364,19 @@ const CourseTabs = ({ selectedCourse }) => {
         {activeTab === "5" && (
           <div>
             {loadingGroups ? (
-              <div className="text-center py-3 text-muted ">
+              <div className="text-center py-3 text-muted">
                 در حال دریافت گروه‌های دوره...
               </div>
             ) : groups.length > 0 ? (
               <div className="d-flex flex-column gap-2">
                 {groups.map((group) => (
-                  <div key={group.id} className="p-2 border rounded bg-light ">
+                  <div key={group.id} className="p-2 border rounded bg-light">
                     {group.groupName}
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-3 text-muted ">
+              <div className="text-center py-3 text-muted">
                 گروهی برای این دوره ثبت نشده است.
               </div>
             )}
@@ -383,7 +386,7 @@ const CourseTabs = ({ selectedCourse }) => {
         {activeTab === "6" && (
           <div>
             {loadingSocialGroups ? (
-              <div className="text-center py-3 text-muted ">
+              <div className="text-center py-3 text-muted">
                 در حال دریافت گروه‌های اجتماعی...
               </div>
             ) : socialGroups.length > 0 ? (
@@ -391,7 +394,7 @@ const CourseTabs = ({ selectedCourse }) => {
                 {socialGroups.map((group) => (
                   <div
                     key={group.id}
-                    className="p-2 border rounded bg-light d-flex justify-content-between align-items-center "
+                    className="p-2 border rounded bg-light d-flex justify-content-between align-items-center"
                   >
                     <span>{group.groupName}</span>
                     {group.groupLink && (
@@ -413,7 +416,7 @@ const CourseTabs = ({ selectedCourse }) => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-3 text-muted ">
+              <div className="text-center py-3 text-muted">
                 گروه اجتماعی برای این دوره ثبت نشده است.
               </div>
             )}
